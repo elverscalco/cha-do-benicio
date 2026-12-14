@@ -1,21 +1,22 @@
-# React + TypeScript + Vite
+# Chá do Benício
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+Página de convite do Chá do Benício, feita em React + TypeScript + Vite.
 
-While this project uses React, Vite supports many popular JS frameworks. [See all the supported frameworks](https://vitejs.dev/guide/#scaffolding-your-first-vite-project).
+## Editar
 
-## Deploy Your Own
+Data, horário, local, fraldas e lista de mimos ficam em arrays no início de `src/App.tsx`.
 
-Deploy your own Vite project with Vercel.
+## Rodar e gerar
 
-[![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https://github.com/vercel/examples/tree/main/framework-boilerplates/vite-react&template=vite-react)
-
-_Live Example: https://vite-react-example.vercel.app_
-
-### Deploying From Your Terminal
-
-You can deploy your new Vite project with a single command from your terminal using [Vercel CLI](https://vercel.com/download):
-
-```shell
-$ vercel
+```bash
+npm install
+npm run dev     # visualizar localmente
+npm run build   # gera dist/index.html (arquivo único, com CSS e JS embutidos)
 ```
+
+## Publicação
+
+O `dist/index.html` gerado está publicado como página do Claude:
+https://claude.ai/artifact/1TNhXDrbXcvoBM3obEJkC2
+
+A página começa privada. Para os convidados verem, use o botão de compartilhar na própria página.
