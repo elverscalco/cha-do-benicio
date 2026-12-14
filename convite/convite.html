@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8">
+<title>Convite animado</title>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Barlow+Condensed:wght@500;700&display=swap" rel="stylesheet">
+<style>
+/* Dados do convite: edite aqui */
+:root{--vermelho:#e0001a;--preto:#0b0b0d;--branco:#fff}
+*{box-sizing:border-box;margin:0}
+html,body{width:1080px;height:1920px;overflow:hidden;background:var(--preto)}
+body{font-family:"Barlow Condensed",sans-serif;color:var(--branco);position:relative}
+.foto{position:absolute;inset:0 0 auto 0;height:1080px;overflow:hidden}
+.foto img{width:100%;height:100%;object-fit:cover;object-position:50% 40%;transform-origin:62% 55%;animation:zoom 12s linear both, aparece 1.2s ease-out both}
+.foto::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgb(11 11 13 / .0) 55%,var(--preto) 100%)}
+.flash{position:absolute;inset:0;background:#fff;animation:flash 1.4s ease-out both;pointer-events:none}
+.texto{position:absolute;left:80px;right:80px;top:880px}
+.pre{font-size:46px;font-weight:700;letter-spacing:.5px;color:#ffd7db;animation:sobe .8s 1.4s ease-out both}
+h1{font-family:Anton,sans-serif;font-weight:400;line-height:.95;margin-top:10px}
+h1 .cha{display:block;font-size:92px;animation:sobe .8s 2.2s ease-out both}
+h1 .nome{display:block;font-size:188px;letter-spacing:2px;animation:entra .9s 2.7s cubic-bezier(.2,1.4,.4,1) both}
+.faixa{display:flex;height:22px;width:100%;margin:20px 0 32px;transform-origin:left;animation:risca .9s 3.4s ease-out both}
+.faixa i{flex:1}.faixa i:nth-child(1){background:var(--vermelho)}.faixa i:nth-child(2){background:var(--branco)}.faixa i:nth-child(3){background:#2a2a2e}
+.dados{display:grid;gap:16px}
+.linha{display:grid;grid-template-columns:230px 1fr;align-items:center;background:#1a1a1e;border-left:12px solid var(--vermelho);padding:18px 28px;animation:lado .7s ease-out both}
+.linha:nth-child(1){animation-delay:4.4s}.linha:nth-child(2){animation-delay:5.1s}.linha:nth-child(3){animation-delay:5.8s}
+.linha b{font-size:36px;font-weight:500;color:#c9c9cf}
+.linha span{font-family:Anton,sans-serif;font-size:60px}
+.fim{margin-top:44px;font-size:44px;font-weight:700;text-align:center;animation:sobe .8s 7.2s ease-out both}
+.fim strong{color:var(--vermelho);background:var(--branco);padding:2px 16px}
+@keyframes zoom{from{transform:scale(1)}to{transform:scale(1.18)}}
+@keyframes aparece{from{opacity:0}to{opacity:1}}
+@keyframes flash{0%{opacity:.0}10%{opacity:.85}100%{opacity:0}}
+@keyframes sobe{from{opacity:0;transform:translateY(40px)}to{opacity:1;transform:none}}
+@keyframes entra{from{opacity:0;transform:scale(.6)}to{opacity:1;transform:none}}
+@keyframes risca{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@keyframes lado{from{opacity:0;transform:translateX(-80px)}to{opacity:1;transform:none}}
+</style></head><body>
+<div class="foto"><img src="benicio.webp" alt="Benício entrando em campo"><div class="flash"></div></div>
+<div class="texto">
+  <p class="pre">O novo craque da família está entrando em campo</p>
+  <h1><span class="cha">Chá do</span><span class="nome">BENÍCIO</span></h1>
+  <div class="faixa"><i></i><i></i><i></i></div>
+  <div class="dados">
+    <div class="linha"><b>Data</b><span id="data">A definir</span></div>
+    <div class="linha"><b>Horário</b><span id="hora">A definir</span></div>
+    <div class="linha"><b>Local</b><span id="local">A definir</span></div>
+  </div>
+  <p class="fim">Confirme presença: <strong id="rsvp">a definir</strong></p>
+</div>
+</body></html>
