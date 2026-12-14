@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from 'react'
 import { supabase, siteOficial } from './config'
+import Confete from './Confete'
 
 type Estado = 'livre' | 'enviando' | 'ok' | 'erro'
 const CHAVE_LOCAL = 'cha-benicio-confirmado'
@@ -43,8 +44,25 @@ export default function Confirmacao() {
   if (estado === 'ok') {
     return (
       <div className="ok">
-        <p className="ok-t">Confirmação recebida{quem ? `, ${quem}` : ''}!</p>
-        <p>Obrigado. A família do Benício já recebeu sua resposta.</p>
+        <Confete n={28} classe="estouro" />
+        <svg className="gol" viewBox="0 0 320 150" aria-hidden="true">
+          <defs>
+            <pattern id="rede" width="12" height="12" patternUnits="userSpaceOnUse">
+              <path d="M0 0L12 12M12 0L0 12" stroke="#fff" strokeOpacity=".35" strokeWidth="1.2" />
+            </pattern>
+          </defs>
+          <rect x="110" y="20" width="190" height="110" fill="url(#rede)" />
+          <path d="M110 130V20H300V130" fill="none" stroke="#fff" strokeWidth="7" strokeLinejoin="round" />
+          <line x1="0" y1="132" x2="320" y2="132" stroke="#fff" strokeOpacity=".5" strokeWidth="3" />
+          <g className="bola">
+            <circle r="17" fill="#fff" />
+            <path d="M0-7l7 5-3 8h-8l-3-8z" fill="#0b0b0d" />
+            <path d="M0-17v10M7-2l9-4M4 6l6 9M-4 6l-6 9M-7-2l-9-4" stroke="#0b0b0d" strokeWidth="2" />
+          </g>
+        </svg>
+        <p className="gooool">GOOOL!</p>
+        <p className="ok-t">Presença confirmada{quem ? `, ${quem}` : ''}!</p>
+        <p>A família do Benício já recebeu sua resposta.</p>
         <button type="button" className="sec" onClick={() => setEstado('livre')}>
           Enviar outra confirmação
         </button>
@@ -82,7 +100,7 @@ export default function Confirmacao() {
       <input className="isca" name="site" tabIndex={-1} autoComplete="off" aria-hidden="true" />
 
       <button type="submit" disabled={estado === 'enviando'}>
-        {estado === 'enviando' ? 'Enviando…' : 'Confirmar presença'}
+        {estado === 'enviando' ? 'Chutando…' : 'Confirmar presença ⚽'}
       </button>
       {estado === 'erro' && (
         <p className="erro" role="alert">

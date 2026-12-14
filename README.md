@@ -25,6 +25,10 @@ Configuração em `src/config.ts`.
 - GitHub Pages: https://elverscalco.github.io/cha-do-benicio/ (servido da pasta `docs/`; depois de `npm run build`, copie `dist/index.html` para `docs/`).
 - Página do Claude (prévia): https://claude.ai/artifact/1TNhXDrbXcvoBM3obEJkC2 — lá o formulário não envia, só no GitHub Pages.
 
+## Imagem do convite (ingresso)
+
+`convite/ingresso.html` é o desenho; `node convite/render-ingresso.cjs` gera `convite/ingresso.png` (converta para JPG para enviar). O `convite/ingresso.jpg` já está pronto.
+
 ## Convite em vídeo
 
 `convite/convite.html` é a animação; `node convite/render.cjs` gera `convite/convite.mp4` (1080x1920, 12 s).

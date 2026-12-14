@@ -1,6 +1,10 @@
 import foto from './assets/benicio.webp'
 import Confirmacao from './Confirmacao'
-import { evento } from './config'
+import Confete from './Confete'
+import Placar from './Placar'
+import Ingresso from './Ingresso'
+
+const titulo = 'BENÍCIO'.split('')
 
 const fraldas = [
   { tam: 'RN', fase: 'Primeiras semanas', pct: 10 },
@@ -10,45 +14,78 @@ const fraldas = [
 ]
 
 const mimos = [
-  'Lenços umedecidos',
-  'Pomada para assaduras',
-  'Sabonete líquido infantil',
-  'Toalha com capuz',
-  'Bodies e macacões',
-  'Manta ou cobertor leve',
+  { n: '2', t: 'Lenços umedecidos' },
+  { n: '3', t: 'Pomada para assaduras' },
+  { n: '4', t: 'Sabonete líquido infantil' },
+  { n: '5', t: 'Toalha com capuz' },
+  { n: '7', t: 'Bodies e macacões' },
+  { n: '9', t: 'Manta ou cobertor leve' },
 ]
+
+const letreiro = ['Chá do Benício', 'Sábado · 06/03/2027', 'Apito inicial às 15h', 'O craque está chegando', 'Confirme sua presença']
 
 export default function App() {
   return (
     <>
       <header className="capa">
-        <img className="foto" src={foto} alt="Benício, de costas, com a camisa 10, entrando em campo pelo túnel do estádio" />
+        <div className="capa-foto">
+          <img className="foto" src={foto} alt="Benício, de costas, com a camisa 10, entrando em campo pelo túnel do estádio" />
+          <div className="holofote h1" aria-hidden="true" />
+          <div className="holofote h2" aria-hidden="true" />
+          <div className="flash" aria-hidden="true" />
+        </div>
+        <Confete n={34} />
         <div className="capa-txt band">
           <p className="pre">O novo craque da família está entrando em campo</p>
-          <h1>
+          <h1 aria-label="Chá do Benício">
             <span className="cha">Chá do</span>
-            <span className="nome">Benício</span>
+            <span className="nome" aria-hidden="true">
+              {titulo.map((l, i) => (
+                <span key={i} style={{ animationDelay: `${0.5 + i * 0.09}s` }}>{l}</span>
+              ))}
+            </span>
           </h1>
           <div className="faixa" aria-hidden="true"><i /><i /><i /></div>
-          <dl className="info">
-            <div><dt>Data</dt><dd>{evento.data}</dd></div>
-            <div><dt>Horário</dt><dd>{evento.hora}</dd></div>
-            <div>
-              <dt>Local</dt>
-              <dd><a href={evento.mapa} target="_blank" rel="noopener">Ver no mapa</a></dd>
-            </div>
-          </dl>
-          <a className="cta" href="#confirmar">Confirmar presença</a>
+          <Placar />
+          <div className="botoes">
+            <a className="cta" href="#confirmar">Confirmar presença</a>
+            <a className="cta sec" href="#ingresso">Ver meu ingresso</a>
+          </div>
         </div>
       </header>
 
+      <div className="letreiro" aria-hidden="true">
+        <div className="trilha">
+          {[0, 1].map((k) => (
+            <span key={k}>
+              {letreiro.map((t) => (
+                <span key={t}>{t}<b>●</b></span>
+              ))}
+            </span>
+          ))}
+        </div>
+      </div>
+
       <main>
+        <section className="band arquibancada" id="ingresso">
+          <div className="miolo duas">
+            <div>
+              <h2>Seu ingresso está garantido</h2>
+              <p className="sub">
+                Sábado, 06/03/2027, com apito inicial às 15h. Toque em "Ver no mapa" para chegar ao estádio.
+                No computador, passe o mouse sobre o ingresso.
+              </p>
+            </div>
+            <Ingresso />
+          </div>
+        </section>
+
         <section className="band confirmar" id="confirmar">
           <div className="miolo duas">
             <div>
-              <h2>Confirme sua presença</h2>
+              <h2>Convocação</h2>
               <p className="sub">
-                Leva menos de um minuto e ajuda a família a preparar tudo para receber você.
+                Confirme sua presença em menos de um minuto e ajude a família a preparar tudo para receber você.
               </p>
             </div>
             <Confirmacao />
@@ -57,24 +94,29 @@ export default function App() {
 
         <section className="band presentes">
           <div className="miolo">
-            <h2>Fraldas: escolha um tamanho</h2>
+            <h2>Estatísticas das fraldas</h2>
             <p className="sub">
-              O bebê usa mais fraldas M e G, por isso eles têm mais destaque. Fraldas maiores duram mais tempo.
+              Como num placar de posse de bola: o bebê usa mais fraldas M e G. Fraldas maiores duram mais tempo.
             </p>
             <div className="barras">
-              {fraldas.map((f) => (
+              {fraldas.map((f, i) => (
                 <div className="linha" key={f.tam}>
                   <span className="tam">{f.tam}</span>
-                  <div className="trilho"><div className="barra" style={{ width: `${f.pct}%` }} /></div>
+                  <div className="trilho">
+                    <div className="barra" style={{ width: `${f.pct}%`, animationDelay: `${0.2 + i * 0.15}s` }} />
+                  </div>
+                  <span className="pct">{f.pct}%</span>
                   <span className="fase">{f.fase}</span>
                 </div>
               ))}
             </div>
             <p className="nota">A divisão entre os tamanhos é uma sugestão. A família pode ajustar.</p>
 
-            <h2 className="h2b">Se quiser levar um mimo</h2>
+            <h2 className="h2b">Banco de reservas: mimos</h2>
             <ul className="mimos">
-              {mimos.map((m) => <li key={m}>{m}</li>)}
+              {mimos.map((m) => (
+                <li key={m.t}><span className="camisa">{m.n}</span>{m.t}</li>
+              ))}
             </ul>
           </div>
         </section>
