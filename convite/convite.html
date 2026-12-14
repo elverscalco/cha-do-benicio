@@ -24,6 +24,10 @@ h1 .nome{display:block;font-size:188px;letter-spacing:2px;animation:entra .9s 2.
 .linha:nth-child(1){animation-delay:4.4s}.linha:nth-child(2){animation-delay:5.1s}.linha:nth-child(3){animation-delay:5.8s}
 .linha b{font-size:36px;font-weight:500;color:#c9c9cf}
 .linha span{font-family:Anton,sans-serif;font-size:60px}
+.qr{display:grid;grid-template-columns:250px 1fr;gap:36px;align-items:center;margin-top:28px;animation:sobe .8s 6.2s ease-out both}
+.qr img{width:250px;height:250px;background:#fff;padding:10px;display:block}
+.qr p{font-size:46px;font-weight:700;line-height:1.15}
+.qr strong{color:#fff;background:var(--vermelho);padding:0 10px;box-decoration-break:clone;-webkit-box-decoration-break:clone}
 .fim{margin-top:44px;font-size:44px;font-weight:700;text-align:center;animation:sobe .8s 7.2s ease-out both}
 .fim strong{color:var(--vermelho);background:var(--branco);padding:2px 16px}
 @keyframes zoom{from{transform:scale(1)}to{transform:scale(1.18)}}
@@ -40,10 +44,12 @@ h1 .nome{display:block;font-size:188px;letter-spacing:2px;animation:entra .9s 2.
   <h1><span class="cha">Chá do</span><span class="nome">BENÍCIO</span></h1>
   <div class="faixa"><i></i><i></i><i></i></div>
   <div class="dados">
-    <div class="linha"><b>Data</b><span id="data">A definir</span></div>
-    <div class="linha"><b>Horário</b><span id="hora">A definir</span></div>
-    <div class="linha"><b>Local</b><span id="local">A definir</span></div>
+    <div class="linha"><b>Data</b><span>Sábado, 06/03/2027</span></div>
+    <div class="linha"><b>Horário</b><span>15h</span></div>
   </div>
-  <p class="fim">Confirme presença: <strong id="rsvp">a definir</strong></p>
+  <div class="qr">
+    <img src="qr.svg" alt="QR code do site do Chá do Benício">
+    <p>Aponte a câmera para <strong>ver o local</strong> e <strong>confirmar presença</strong></p>
+  </div>
 </div>
 </body></html>

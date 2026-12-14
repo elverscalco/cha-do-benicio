@@ -14,9 +14,17 @@ npm run dev     # visualizar localmente
 npm run build   # gera dist/index.html (arquivo único, com CSS e JS embutidos)
 ```
 
+## Confirmação de presença
+
+O formulário grava na tabela `cha_benicio_confirmacoes` do Supabase (projeto Gestao_eficiencia).
+O público só consegue inserir; para ver as respostas, abra o Table Editor do Supabase.
+Configuração em `src/config.ts`.
+
 ## Publicação
 
-O `dist/index.html` gerado está publicado como página do Claude:
-https://claude.ai/artifact/1TNhXDrbXcvoBM3obEJkC2
+- GitHub Pages: https://elverscalco.github.io/cha-do-benicio/ (servido da pasta `docs/`; depois de `npm run build`, copie `dist/index.html` para `docs/`).
+- Página do Claude (prévia): https://claude.ai/artifact/1TNhXDrbXcvoBM3obEJkC2 — lá o formulário não envia, só no GitHub Pages.
 
-A página começa privada. Para os convidados verem, use o botão de compartilhar na própria página.
+## Convite em vídeo
+
+`convite/convite.html` é a animação; `node convite/render.cjs` gera `convite/convite.mp4` (1080x1920, 12 s).
