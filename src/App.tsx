@@ -4,6 +4,7 @@ import Confete from './Confete'
 import Placar from './Placar'
 import Ingresso from './Ingresso'
 import Portal from './Portal'
+import Presentes from './Presentes'
 
 const titulo = 'BENÍCIO'.split('')
 
@@ -51,7 +52,7 @@ export default function App() {
           <Placar />
           <div className="botoes">
             <a className="cta" href="#confirmar">Confirmar presença</a>
-            <a className="cta sec" href="#confirmar">Acessar meu voucher</a>
+            <a className="cta sec" href="#presentes">Escolher presente</a>
           </div>
         </div>
       </header>
@@ -94,6 +95,7 @@ export default function App() {
           </div>
         </section>
 
+        <Presentes />
         <section className="band presentes">
           <div className="miolo">
             <h2>Estatísticas das fraldas</h2>
