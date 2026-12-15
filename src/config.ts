@@ -7,12 +7,4 @@ export const evento = {
   mapa: 'https://maps.app.goo.gl/LiAXj8rLkCBqN4dU7',
 }
 
-// Supabase: a chave publicável é feita para ficar no navegador.
-// A tabela só aceita inserção (RLS); ninguém de fora lê as respostas.
-export const supabase = {
-  url: 'https://ooujrmiskxruycbdapty.supabase.co',
-  chave: 'sb_publishable_Z7gq-Ziqu172P5AjvrjMeg_N1261kU_',
-  tabela: 'cha_benicio_confirmacoes',
-}
-
 export const siteOficial = 'https://elverscalco.github.io/cha-do-benicio/'
