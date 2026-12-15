@@ -8,17 +8,17 @@ const authClient = authUrl ? createAuthClient(authUrl) : null
 
 export default function Portal(){
  const [email,setEmail]=useState(''),[password,setPassword]=useState('')
- const [jwt,setJwt]=useState(''),[profile,setProfile]=useState<Profile|null>(null)
+ const [profile,setProfile]=useState<Profile|null>(null)
  const [busy,setBusy]=useState(false),[notice,setNotice]=useState('')
  const [code,setCode]=useState(''),[checked,setChecked]=useState<CheckResult|null>(null)
  const refresh=useCallback(async()=>{
   if(!authClient)return
   try{
    const {data,error}=await authClient.token()
-   if(error||!data?.token){setJwt('');setProfile(null);return}
+   if(error||!data?.token){setProfile(null);return}
    const response=await fetch('/api/portal-me',{headers:{Authorization:'Bearer '+data.token},cache:'no-store'})
-   if(!response.ok){setProfile(null);setJwt('');if(response.status===403)setNotice('Esta conta não está autorizada como administradora do evento.');return}
-   setJwt(data.token);setProfile(await response.json());setNotice('')
+   if(!response.ok){setProfile(null);if(response.status===403)setNotice('Esta conta não está autorizada como administradora do evento.');return}
+   setProfile(await response.json());setNotice('')
   }catch{setNotice('Não foi possível carregar os dados da gestão.')}
  },[])
  useEffect(()=>{void refresh()},[refresh])
@@ -31,7 +31,7 @@ export default function Portal(){
    await refresh()
   }catch{setNotice('Falha de conexão na autenticação.')}finally{setBusy(false)}
  }
- async function logout(){if(authClient)await authClient.signOut();setProfile(null);setJwt('');setChecked(null)}
+ async function logout(){if(authClient)await authClient.signOut();setProfile(null);setChecked(null)}
  async function checkin(event:FormEvent<HTMLFormElement>){
   event.preventDefault();if(!authClient)return;setBusy(true);setChecked(null);setNotice('')
   try{
