@@ -18,6 +18,7 @@ async function getPortalToken(): Promise<string | null> {
 export default function Portal(){
  const [email,setEmail]=useState(''),[password,setPassword]=useState('')
  const [recover,setRecover]=useState(false),[newPassword,setNewPassword]=useState('')
+ const [resetCodeSent,setResetCodeSent]=useState(false),[resetOtp,setResetOtp]=useState('')
  const [verifyEmail,setVerifyEmail]=useState(false),[otp,setOtp]=useState('')
  const resetToken=new URLSearchParams(window.location.search).get('token')
  const [profile,setProfile]=useState<Profile|null>(null)
@@ -46,16 +47,16 @@ export default function Portal(){
  async function recoverAccess(event:FormEvent<HTMLFormElement>){
   event.preventDefault();if(!authClient)return;setBusy(true);setNotice('')
   try{
-   await authClient.requestPasswordReset({email:email.trim(),redirectTo:window.location.origin+'/?reset=1'})
-   setNotice('Se este e-mail pertence a uma conta autorizada, você receberá instruções para definir sua senha.')
+   const {error}=await authClient.forgetPassword.emailOtp({email:email.trim()})
+   if(error)throw new Error(error.message||'Não foi possível solicitar o código.')
+   setResetCodeSent(true)
+   setNotice('Se este e-mail estiver cadastrado, você receberá um código para definir sua senha.')
   }catch{setNotice('Não foi possível solicitar as instruções agora.')}finally{setBusy(false)}
  }
  async function requestVerification(event:FormEvent<HTMLFormElement>){
   event.preventDefault();if(!authClient)return;setBusy(true);setNotice('')
   try{
-   const {error}=await authClient.$fetch('/email-otp/send-verification-otp',{
-    method:'POST',body:{email:email.trim(),type:'email-verification'}
-   })
+   const {error}=await authClient.emailOtp.sendVerificationOtp({email:email.trim(),type:'email-verification'})
    if(error)throw new Error(error.message||'Não foi possível enviar o código.')
    setNotice('Caso o e-mail esteja cadastrado, enviaremos um código de verificação. Confira sua caixa de entrada.')
   }catch(error){setNotice(error instanceof Error?error.message:'Falha ao solicitar verificação.')}finally{setBusy(false)}
@@ -63,13 +64,22 @@ export default function Portal(){
  async function confirmVerification(){
   if(!authClient)return;setBusy(true);setNotice('')
   try{
-   const {error}=await authClient.$fetch('/email-otp/verify-email',{
-    method:'POST',body:{email:email.trim(),otp:otp.trim()}
-   })
+   const {error}=await authClient.emailOtp.verifyEmail({email:email.trim(),otp:otp.trim()})
    if(error)throw new Error(error.message||'Código inválido ou expirado.')
    setVerifyEmail(false);setOtp('')
    setNotice('E-mail confirmado. Agora entre com sua senha ou use Criar ou recuperar senha.')
   }catch(error){setNotice(error instanceof Error?error.message:'Não foi possível confirmar seu e-mail.')}finally{setBusy(false)}
+ }
+ async function resetPasswordWithOtp(event:FormEvent<HTMLFormElement>){
+  event.preventDefault();if(!authClient)return
+  if(newPassword.length<12){setNotice('Escolha uma senha com pelo menos 12 caracteres.');return}
+  setBusy(true);setNotice('')
+  try{
+   const {error}=await authClient.emailOtp.resetPassword({email:email.trim(),otp:resetOtp.trim(),password:newPassword})
+   if(error)throw new Error(error.message||'Código inválido ou expirado.')
+   setNewPassword('');setResetOtp('');setResetCodeSent(false);setRecover(false)
+   setNotice('Senha definida com sucesso. Agora entre com seu e-mail e senha.')
+  }catch(error){setNotice(error instanceof Error?error.message:'Não foi possível definir a senha.')}finally{setBusy(false)}
  }
  async function applyNewPassword(event:FormEvent<HTMLFormElement>){
   event.preventDefault();if(!authClient||!resetToken)return
@@ -108,12 +118,21 @@ export default function Portal(){
       <label htmlFor="portal-nova-senha">Crie sua senha de acesso</label>
       <input id="portal-nova-senha" type="password" minLength={12} required value={newPassword} onChange={e=>setNewPassword(e.target.value)} autoComplete="new-password"/>
       <button type="submit" disabled={busy}>{busy?'Salvando...':'Definir minha senha'}</button>
-     </form>:recover?<form onSubmit={recoverAccess}>
-      <label htmlFor="portal-recuperacao">E-mail autorizado</label>
-      <input id="portal-recuperacao" type="email" required value={email} onChange={e=>setEmail(e.target.value)} autoComplete="email"/>
-      <button type="submit" disabled={busy}>Enviar instruções por e-mail</button>
-      <button type="button" className="sec" onClick={()=>setRecover(false)}>Voltar ao login</button>
-     </form>:<form onSubmit={login}>
+     </form>:recover?<div>
+      <form onSubmit={recoverAccess}>
+       <label htmlFor="portal-recuperacao">E-mail autorizado</label>
+       <input id="portal-recuperacao" type="email" required value={email} onChange={e=>setEmail(e.target.value)} autoComplete="email"/>
+       <button type="submit" disabled={busy}>Enviar código para criar senha</button>
+      </form>
+      {resetCodeSent&&<form onSubmit={resetPasswordWithOtp}>
+       <label htmlFor="portal-reset-codigo">Código recebido</label>
+       <input id="portal-reset-codigo" required inputMode="numeric" autoComplete="one-time-code" value={resetOtp} onChange={e=>setResetOtp(e.target.value)}/>
+       <label htmlFor="portal-reset-senha">Nova senha</label>
+       <input id="portal-reset-senha" type="password" required minLength={12} autoComplete="new-password" value={newPassword} onChange={e=>setNewPassword(e.target.value)}/>
+       <button type="submit" disabled={busy}>Definir minha senha</button>
+      </form>}
+      <button type="button" className="sec" onClick={()=>{setRecover(false);setResetCodeSent(false)}}>Voltar ao login</button>
+     </div>:<form onSubmit={login}>
       <label htmlFor="portal-email">E-mail</label>
       <input id="portal-email" type="email" required value={email} onChange={e=>setEmail(e.target.value)} autoComplete="username"/>
       <label htmlFor="portal-senha">Senha</label>
