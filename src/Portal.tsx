@@ -2,6 +2,8 @@ import { useCallback, useEffect, useState, type FormEvent } from 'react'
 import { createAuthClient } from '@neon/auth'
 type Stats = { total:number; confirmadas:number; recusadas:number; checkins:number }
 type Profile = {admin:{nome:string;papel:string};stats:Stats}
+type Presente={id:string;nome:string;categoria:'item'|'fralda';tamanho:string|null;descricao:string|null;quantidade:number;reservados:number;disponiveis:number;ativo:boolean}
+type Reserva={presente_id:string;convidada:string;reservado_em:string}
 type CheckResult = {status:'validado'|'utilizado'|'invalido'; nome?:string;checkedInAt?:string}
 const authUrl = import.meta.env.VITE_NEON_AUTH_URL
 const authClient = authUrl ? createAuthClient(authUrl) : null
@@ -24,6 +26,10 @@ export default function Portal(){
  const [profile,setProfile]=useState<Profile|null>(null)
  const [busy,setBusy]=useState(false),[notice,setNotice]=useState('')
  const [code,setCode]=useState(''),[checked,setChecked]=useState<CheckResult|null>(null)
+ const [aba,setAba]=useState<'resumo'|'presentes'>('resumo')
+ const [presentes,setPresentes]=useState<Presente[]>([]),[reservas,setReservas]=useState<Reserva[]>([])
+ const [giftName,setGiftName]=useState(''),[giftType,setGiftType]=useState<'item'|'fralda'>('item'),[giftSize,setGiftSize]=useState('M'),[giftDescription,setGiftDescription]=useState(''),[giftQty,setGiftQty]=useState(1)
+ const [editingGift,setEditingGift]=useState<string|null>(null)
  const refresh=useCallback(async()=>{
   if(!authClient)return
   try{
@@ -35,6 +41,31 @@ export default function Portal(){
   }catch{setNotice('Não foi possível carregar os dados da gestão.')}
  },[])
  useEffect(()=>{void refresh()},[refresh])
+ const loadGifts=useCallback(async()=>{
+  const token=await getPortalToken();if(!token)return
+  const r=await fetch('/api/portal-presentes',{headers:{Authorization:'Bearer '+token},cache:'no-store'})
+  if(r.ok){const data=await r.json();setPresentes(data.items||[]);setReservas(data.reservas||[])}
+  else setNotice('Não foi possível carregar a lista de presentes.')
+ },[])
+ useEffect(()=>{if(profile)void loadGifts()},[profile?.admin.nome,loadGifts])
+ async function saveGift(event:FormEvent<HTMLFormElement>){
+  event.preventDefault();setBusy(true);setNotice('')
+  try{
+   const token=await getPortalToken();if(!token)throw new Error('Sessão expirada')
+   const payload={id:editingGift,nome:giftType==='fralda'? 'Pampers Premium Care '+giftSize:giftName,categoria:giftType,tamanho:giftType==='fralda'?giftSize:null,descricao:giftDescription,quantidade:giftQty,ativo:true}
+   const r=await fetch('/api/portal-presentes',{method:editingGift?'PATCH':'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+token},body:JSON.stringify(payload)})
+   const data=await r.json();if(!r.ok)throw new Error(data.error||'Não foi possível salvar')
+   setEditingGift(null);setGiftName('');setGiftDescription('');setGiftQty(1);await loadGifts();setNotice('Lista de presentes atualizada.')
+  }catch(e){setNotice(e instanceof Error?e.message:'Erro ao salvar')}finally{setBusy(false)}
+ }
+ function editGift(g:Presente){setEditingGift(g.id);setGiftName(g.nome);setGiftType(g.categoria);setGiftSize(g.tamanho||'M');setGiftDescription(g.descricao||'');setGiftQty(g.quantidade)}
+ async function hideGift(id:string){
+  setBusy(true);setNotice('')
+  try{const token=await getPortalToken();if(!token)throw new Error('Sessão expirada')
+   const r=await fetch('/api/portal-presentes',{method:'DELETE',headers:{'Content-Type':'application/json',Authorization:'Bearer '+token},body:JSON.stringify({id})})
+   if(!r.ok)throw new Error('Não foi possível desativar');await loadGifts()
+  }catch(e){setNotice(e instanceof Error?e.message:'Erro ao desativar')}finally{setBusy(false)}
+ }
  async function login(event:FormEvent<HTMLFormElement>){
   event.preventDefault();if(!authClient)return;setBusy(true);setNotice('')
   try{
@@ -156,6 +187,8 @@ export default function Portal(){
     <p className="nota">O acesso depende de convite autorizado pela família. Não há cadastro público.</p>
    </section>:<section>
     <div className="portal-top"><h2>Olá, {profile.admin.nome}</h2><button className="sec" type="button" onClick={logout}>Sair</button></div>
+    <nav className="portal-tabs" aria-label="Áreas da gestão"><button type="button" className={aba==='resumo'?'on':'sec'} onClick={()=>setAba('resumo')}>Resumo e entradas</button><button type="button" className={aba==='presentes'?'on':'sec'} onClick={()=>setAba('presentes')}>Lista de presentes</button></nav>
+    {aba==='resumo'&&<>
     <div className="portal-stats">
      <div><strong>{profile.stats.total}</strong><span>Convidadas</span></div>
      <div><strong>{profile.stats.confirmadas}</strong><span>Confirmadas</span></div>
@@ -176,6 +209,30 @@ export default function Portal(){
       {checked.checkedInAt&&<p>{new Date(checked.checkedInAt).toLocaleString('pt-BR')}</p>}
      </div>}
     </section>
+    </>}
+    {aba==='presentes'&&<section className="portal-gifts">
+     <h2>Presentes do Benício</h2>
+     <p>Cadastrem os presentes desejados. A disponibilidade será atualizada automaticamente após cada escolha. Para fraldas, definam quantas unidades desejam por tamanho.</p>
+     <form className="portal-gift-form" onSubmit={saveGift}>
+      <label htmlFor="g-cat">Categoria</label>
+      <select id="g-cat" value={giftType} onChange={e=>setGiftType(e.target.value as 'item'|'fralda')}><option value="item">Presente individual</option><option value="fralda">Fralda Pampers Premium Care</option></select>
+      {giftType==='fralda'?<><label htmlFor="g-size">Tamanho</label><select id="g-size" value={giftSize} onChange={e=>setGiftSize(e.target.value)}>{['RN','P','M','G','XG','XXG'].map(t=><option key={t}>{t}</option>)}</select></>:<><label htmlFor="g-name">Nome do presente</label><input id="g-name" required minLength={2} maxLength={120} value={giftName} onChange={e=>setGiftName(e.target.value)} placeholder="Ex.: Banheira para bebê"/></>}
+      <label htmlFor="g-desc">Descrição ou preferência (opcional)</label>
+      <input id="g-desc" maxLength={300} value={giftDescription} onChange={e=>setGiftDescription(e.target.value)} placeholder="Modelo, cor, tamanho ou detalhe"/>
+      <label htmlFor="g-qty">{giftType==='fralda'?'Quantidade de pacotes desejados':'Quantidade disponível'}</label>
+      <input id="g-qty" type="number" required min={0} max={10000} value={giftQty} onChange={e=>setGiftQty(Number(e.target.value))}/>
+      <button disabled={busy} type="submit">{editingGift?'Salvar alterações':'Adicionar presente'}</button>
+      {editingGift&&<button className="sec" type="button" onClick={()=>{setEditingGift(null);setGiftName('');setGiftDescription('');setGiftQty(1)}}>Cancelar edição</button>}
+     </form>
+     <h3>Lista cadastrada</h3>
+     {presentes.length===0?<p>Nenhum presente cadastrado ainda.</p>:<div className="admin-gifts">{presentes.map(g=><article className="presente-card" key={g.id}>
+      <h4>{g.nome}</h4><p>{g.categoria==='fralda'?'Fraldas | Tamanho '+g.tamanho:'Presente'}{g.descricao?' | '+g.descricao:''}</p>
+      <p><strong>{g.reservados}</strong> reservado(s) de <strong>{g.quantidade}</strong> | {g.disponiveis} disponível(is)</p>
+      {!g.ativo&&<small>Oculto do convite</small>}
+      <div className="portal-tabs"><button className="sec" type="button" onClick={()=>editGift(g)}>Editar</button><button className="sec" disabled={busy||!g.ativo} type="button" onClick={()=>void hideGift(g.id)}>Ocultar</button></div>
+      {reservas.filter(r=>r.presente_id===g.id).map((r,i)=><small key={i}>Reservado por: {r.convidada}</small>)}
+     </article>)}</div>}
+    </section>}
    </section>}
    {notice&&<p className="erro" role="alert">{notice}</p>}
   </div>
