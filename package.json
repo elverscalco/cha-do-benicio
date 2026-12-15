@@ -13,7 +13,9 @@
     "react": "^18.3.1",
     "react-dom": "^18.3.1",
     "@neondatabase/serverless": "^1.0.0",
-    "qrcode": "^1.5.4"
+    "qrcode": "^1.5.4",
+    "@neon/auth": "^0.2.0",
+    "jose": "^6.0.0"
   },
   "devDependencies": {
     "@eslint/js": "^9.9.0",
