@@ -226,3 +226,42 @@ fieldset{border:0;padding:0;margin:0 0 10px}
 .portal-gift-form input,.portal-gift-form select{width:100%;min-height:44px;padding:10px;border-radius:8px;background:#25252b;color:white;border:1px solid #ffffff40}
 .portal-gift-form label{font-weight:700;margin-top:8px}
 .portal-gift-form button{margin-top:10px}
+
+
+/* shadcn/ui + Radix: componentes acessíveis adaptados à identidade São Paulo FC.
+   Mantém o vermelho #e0001a, grafite, preto e branco do convite. */
+:root{
+ --spfc-primary:#e0001a;--spfc-foreground:#fff;--spfc-background:#0b0b0d;
+ --spfc-card:#1c1c20;--spfc-border:#ffffff2d;--spfc-muted:#c3c3ca;
+ --spfc-radius:12px;
+}
+.spfc-dashboard-tabs{margin-top:22px}
+.spfc-tabs-list{display:flex;flex-wrap:wrap;gap:6px;width:fit-content;max-width:100%;padding:5px;border:1px solid var(--spfc-border);border-radius:var(--spfc-radius);background:#1c1c21}
+button.spfc-tabs-trigger{min-height:42px;min-width:0;padding:9px 16px;border:0;border-radius:9px;background:transparent;color:#d4d4dc;cursor:pointer;font:600 15px/1.3 "Barlow",system-ui,sans-serif;transition:background .2s,color .2s}
+button.spfc-tabs-trigger[data-state=active]{background:var(--spfc-primary);color:#fff;box-shadow:0 2px 14px #e0001a36}
+button.spfc-tabs-trigger:hover:not([data-state=active]){background:#ffffff18}
+.spfc-tabs-content{padding-top:14px;outline-offset:4px}
+.spfc-tabs-trigger:focus-visible,.spfc-ui-button:focus-visible{outline:3px solid #fff;outline-offset:3px}
+.spfc-ui-card{background:var(--spfc-card);border:1px solid var(--spfc-border);border-radius:var(--spfc-radius)}
+.spfc-ui-card-content{display:flex;flex-direction:column;gap:8px;padding:20px}
+.spfc-ui-card-header,.spfc-ui-card-footer{padding:16px 20px}
+.portal-stats>.spfc-ui-card{background:#1c1c20;border:1px solid #49494f;border-radius:10px;padding:0}
+.portal-stats>.spfc-ui-card>.spfc-ui-card-content{padding:20px;display:grid;gap:6px}
+button.spfc-ui-button{display:inline-flex;justify-content:center;align-items:center;gap:8px;min-height:42px;width:auto;min-width:0;padding:10px 18px;border:1px solid transparent;border-radius:9px;font:700 15px/1.2 "Barlow",system-ui,sans-serif;cursor:pointer;transition:transform .15s,background .15s,opacity .15s}
+button.spfc-ui-button:hover:not(:disabled){transform:translateY(-1px)}
+button.spfc-ui-button:disabled{cursor:not-allowed;opacity:.45}
+button.spfc-ui-button--default{background:var(--spfc-primary);color:#fff;border-color:var(--spfc-primary)}
+button.spfc-ui-button--outline{background:transparent;color:white;border-color:#ffffff60}
+button.spfc-ui-button--ghost{background:#ffffff10;color:white}
+button.spfc-ui-button--sm{min-height:36px;padding:7px 12px;font-size:14px}
+.presente-card.spfc-ui-card{display:block;padding:0;background:#ffffff0c}
+.presente-card.spfc-ui-card .spfc-ui-card-content{min-height:100%;padding:24px}
+.presente-card.spfc-ui-card .spfc-ui-card-content p{flex:1}
+.presente-card.spfc-ui-card .spfc-ui-button{width:100%;margin-top:8px}
+.spfc-dialog-overlay{position:fixed;inset:0;z-index:900;background:rgb(0 0 0 / .82);backdrop-filter:blur(4px)}
+.spfc-dialog-content{position:fixed;left:50%;top:50%;z-index:901;transform:translate(-50%,-50%);width:min(94vw,460px);max-height:90vh;overflow:auto;padding:clamp(18px,4vw,30px);border:1px solid #ffffff45;border-top:4px solid var(--spfc-primary);border-radius:16px;background:#18181d;color:#fff;box-shadow:0 30px 70px #000a}
+.spfc-dialog-content h2{font:normal 27px/1.2 Anton,Impact,sans-serif;margin:0 0 12px}
+.spfc-dialog-content p{color:#d8d8e0;margin:0 0 22px}
+.spfc-dialog-actions{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap}
+@media (max-width:580px){.spfc-tabs-list{width:100%}.spfc-tabs-trigger{flex:1}.spfc-dialog-actions{flex-direction:column-reverse}.spfc-dialog-actions button{width:100%}}
+@media (prefers-reduced-motion:reduce){.spfc-ui-button,.spfc-tabs-trigger{transition:none}}
