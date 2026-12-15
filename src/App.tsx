@@ -5,6 +5,7 @@ import Placar from './Placar'
 import Ingresso from './Ingresso'
 import Portal from './Portal'
 import Presentes from './Presentes'
+import { evento } from './config'
 
 const titulo = 'BENÍCIO'.split('')
 
@@ -33,11 +34,18 @@ export default function App() {
             </span>
           </h1>
           <div className="faixa" aria-hidden="true"><i /><i /><i /></div>
+          <p className="convite-mensagem">Tem gente que nasce para fazer história. O nosso camisa 10 ainda nem entrou em campo, mas já conquistou toda a torcida. E esse dia não será completo sem você!</p>
+          <div className="convite-servico" aria-label="Informações do evento">
+            <div><span>Data do jogo</span><strong>06 MAR · 2027</strong><small>Sábado</small></div>
+            <div><span>Apito inicial</span><strong>15H</strong><small>Horário de Brasília</small></div>
+            <div><span>Local</span><strong>O grande encontro</strong><a href={evento.mapa} target="_blank" rel="noopener noreferrer">Ver localização no mapa ↗</a></div>
+          </div>
           <Placar />
           <div className="botoes">
             <a className="cta" href="#confirmar">Confirmar presença</a>
             <a className="cta sec" href="#presentes">Escolher presente</a>
           </div>
+          <p className="convite-cta-nota">Você é parte da nossa torcida. Reserve seu lugar nessa história.</p>
         </div>
       </header>
 
@@ -54,28 +62,40 @@ export default function App() {
       </div>
 
       <main>
-        <section className="band arquibancada" id="ingresso">
-          <div className="miolo duas">
-            <div>
-              <h2>Prévia do ingresso</h2>
-              <p className="sub">
-                Sábado, 06/03/2027, com apito inicial às 15h. O ingresso individual com QR Code aparece após confirmar sua presença.
-                No computador, passe o mouse sobre o ingresso.
-              </p>
+        <section className="band convite-passos" aria-labelledby="etapas-titulo">
+          <div className="miolo">
+            <p className="pre">SUA CONVOCAÇÃO ESTÁ FEITA</p>
+            <h2 id="etapas-titulo">É só entrar em campo com a gente</h2>
+            <div className="convite-passos-grid">
+              <div><span aria-hidden="true">01</span><h3>Confirme sua presença</h3><p>Seu nome entra na lista de convocados.</p></div>
+              <div><span aria-hidden="true">02</span><h3>Receba seu ingresso</h3><p>Um QR Code individual para o grande dia.</p></div>
+              <div><span aria-hidden="true">03</span><h3>Escolha um presente</h3><p>Veja a lista e reserve um mimo para o nosso camisa 10.</p></div>
             </div>
-            <Ingresso />
           </div>
         </section>
 
         <section className="band confirmar" id="confirmar">
           <div className="miolo duas">
             <div>
-              <h2>Convocação</h2>
+              <h2>Confirme sua convocação</h2>
               <p className="sub">
                 Confirme sua presença em menos de um minuto e ajude a família a preparar tudo para receber você.
               </p>
             </div>
             <Confirmacao />
+          </div>
+        </section>
+
+        <section className="band arquibancada" id="ingresso">
+          <div className="miolo duas">
+            <div>
+              <h2>Seu ingresso para esse jogo</h2>
+              <p className="sub">
+                Sábado, 06/03/2027, com apito inicial às 15h. O ingresso individual com QR Code aparece após confirmar sua presença.
+                No computador, passe o mouse sobre o ingresso.
+              </p>
+            </div>
+            <Ingresso />
           </div>
         </section>
 
