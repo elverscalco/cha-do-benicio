@@ -7,4 +7,4 @@ export const evento = {
   mapa: 'https://maps.app.goo.gl/LiAXj8rLkCBqN4dU7',
 }
 
-export const siteOficial = 'https://elverscalco.github.io/cha-do-benicio/'
+export const siteOficial = 'https://cha-do-beniciomigrado.vercel.app/'
