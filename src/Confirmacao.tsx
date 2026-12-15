@@ -64,10 +64,11 @@ export default function Confirmacao() {
         </svg>
         <p className="gooool">{confirmada ? "GOOOL!" : "Obrigada!"}</p>
         <p className="ok-t">{confirmada ? "Presença confirmada" : "Resposta registrada"}{quem ? `, ${quem}` : ""}!</p>
-        <p>A família do Benício já recebeu sua resposta.</p>
+        <p>A família do Benício já recebeu sua resposta. Que alegria ter você nessa história!</p>
+        {confirmada && <a className="cta convite-proximo" href="#presentes">Agora, escolha um presente para o Benício</a>}
         {voucher && <Voucher nome={quem} token={voucher} />}
         <button type="button" className="sec" onClick={() => setEstado('livre')}>
-          Enviar outra confirmação
+          Confirmar a presença de outra pessoa
         </button>
       </div>
     )
