@@ -1,5 +1,8 @@
 import { useCallback, useEffect, useState, type FormEvent } from 'react'
 import { createAuthClient } from '@neon/auth'
+import { Tabs, TabsList, TabsTrigger, TabsContent } from './components/ui/tabs'
+import { Button } from './components/ui/button'
+import { Card, CardContent } from './components/ui/card'
 type Stats = { total:number; confirmadas:number; recusadas:number; checkins:number }
 type Profile = {admin:{nome:string;papel:string};stats:Stats}
 type Presente={id:string;nome:string;categoria:'item'|'fralda';tamanho:string|null;descricao:string|null;quantidade:number;reservados:number;disponiveis:number;ativo:boolean}
@@ -187,13 +190,17 @@ export default function Portal(){
     <p className="nota">O acesso depende de convite autorizado pela família. Não há cadastro público.</p>
    </section>:<section>
     <div className="portal-top"><h2>Olá, {profile.admin.nome}</h2><button className="sec" type="button" onClick={logout}>Sair</button></div>
-    <nav className="portal-tabs" aria-label="Áreas da gestão"><button type="button" className={aba==='resumo'?'on':'sec'} onClick={()=>setAba('resumo')}>Resumo e entradas</button><button type="button" className={aba==='presentes'?'on':'sec'} onClick={()=>setAba('presentes')}>Lista de presentes</button></nav>
-    {aba==='resumo'&&<>
+    <Tabs value={aba} onValueChange={v=>setAba(v as 'resumo'|'presentes')} className="spfc-dashboard-tabs">
+     <TabsList aria-label="Áreas da gestão">
+      <TabsTrigger value="resumo">Resumo e entradas</TabsTrigger>
+      <TabsTrigger value="presentes">Lista de presentes</TabsTrigger>
+     </TabsList>
+     <TabsContent value="resumo">
     <div className="portal-stats">
-     <div><strong>{profile.stats.total}</strong><span>Convidadas</span></div>
-     <div><strong>{profile.stats.confirmadas}</strong><span>Confirmadas</span></div>
-     <div><strong>{profile.stats.recusadas}</strong><span>Não poderão comparecer</span></div>
-     <div><strong>{profile.stats.checkins}</strong><span>Entradas</span></div>
+     <Card><CardContent><strong>{profile.stats.total}</strong><span>Convidadas</span></CardContent></Card>
+     <Card><CardContent><strong>{profile.stats.confirmadas}</strong><span>Confirmadas</span></CardContent></Card>
+     <Card><CardContent><strong>{profile.stats.recusadas}</strong><span>Não poderão comparecer</span></CardContent></Card>
+     <Card><CardContent><strong>{profile.stats.checkins}</strong><span>Entradas</span></CardContent></Card>
     </div>
     <section className="portal-login">
      <h2>Credenciamento</h2>
@@ -209,8 +216,8 @@ export default function Portal(){
       {checked.checkedInAt&&<p>{new Date(checked.checkedInAt).toLocaleString('pt-BR')}</p>}
      </div>}
     </section>
-    </>}
-    {aba==='presentes'&&<section className="portal-gifts">
+     </TabsContent>
+     <TabsContent value="presentes"><section className="portal-gifts">
      <h2>Presentes do Benício</h2>
      <p>Cadastrem os presentes desejados. A disponibilidade será atualizada automaticamente após cada escolha. Para fraldas, definam quantas unidades desejam por tamanho.</p>
      <form className="portal-gift-form" onSubmit={saveGift}>
@@ -220,7 +227,7 @@ export default function Portal(){
       <label htmlFor="g-desc">Descrição ou preferência (opcional)</label>
       <input id="g-desc" maxLength={300} value={giftDescription} onChange={e=>setGiftDescription(e.target.value)} placeholder="Modelo, cor, tamanho ou detalhe"/>
       {giftType==='fralda'?<><label htmlFor="g-qty">Quantidade de pacotes desejados</label><input id="g-qty" type="number" required min={0} max={10000} value={giftQty} onChange={e=>setGiftQty(Number(e.target.value))}/></>:<p className="nota">Presente individual: uma unidade, reservada por uma única convidada.</p>}
-      <button disabled={busy} type="submit">{editingGift?'Salvar alterações':'Adicionar presente'}</button>
+      <Button disabled={busy} type="submit">{editingGift?'Salvar alterações':'Adicionar presente'}</Button>
       {editingGift&&<button className="sec" type="button" onClick={()=>{setEditingGift(null);setGiftName('');setGiftDescription('');setGiftQty(1)}}>Cancelar edição</button>}
      </form>
      <h3>Lista cadastrada</h3>
@@ -228,10 +235,11 @@ export default function Portal(){
       <h4>{g.nome}</h4><p>{g.categoria==='fralda'?'Fraldas | Tamanho '+g.tamanho:'Presente'}{g.descricao?' | '+g.descricao:''}</p>
       <p><strong>{g.reservados}</strong> reservado(s) de <strong>{g.quantidade}</strong> | {g.disponiveis} disponível(is)</p>
       {!g.ativo&&<small>Oculto do convite</small>}
-      <div className="portal-tabs"><button className="sec" type="button" onClick={()=>editGift(g)}>Editar</button><button className="sec" disabled={busy||!g.ativo} type="button" onClick={()=>void hideGift(g.id)}>Ocultar</button></div>
+      <div className="portal-tabs"><Button variant="outline" type="button" onClick={()=>editGift(g)}>Editar</Button><Button variant="ghost" disabled={busy||!g.ativo} type="button" onClick={()=>void hideGift(g.id)}>Ocultar</Button></div>
       {reservas.filter(r=>r.presente_id===g.id).map((r,i)=><small key={i}>Reservado por: {r.convidada}</small>)}
      </article>)}</div>}
-    </section>}
+    </section></TabsContent>
+    </Tabs>
    </section>}
    {notice&&<p className="erro" role="alert">{notice}</p>}
   </div>
