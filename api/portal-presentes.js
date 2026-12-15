@@ -26,7 +26,7 @@ export default async function handler(req,res) {
   const tamanho=categoria==='fralda'?String(body.tamanho||'').toUpperCase():null;
   const descricao=String(body.descricao||'').trim();
   const quantidade=Number(body.quantidade);
-  if(nome.length<2||nome.length>120||descricao.length>300||!Number.isInteger(quantidade)||quantidade<0||quantidade>10000||(categoria==='fralda'&&!SIZES.includes(tamanho))) return respond(res,400,{error:'Revise nome, tamanho e quantidade'});
+  if(nome.length<2||nome.length>120||descricao.length>300||!Number.isInteger(quantidade)||quantidade<0||quantidade>10000||(categoria==='item'&&quantidade!==1)||(categoria==='fralda'&&!SIZES.includes(tamanho))) return respond(res,400,{error:'Revise nome, tamanho e quantidade'});
   if(req.method==='POST') {
    const rows=await sql`INSERT INTO presentes(nome,categoria,tamanho,descricao,quantidade,ativo) VALUES(${nome},${categoria},${tamanho},${descricao||null},${quantidade},true) RETURNING id`;
    return respond(res,201,{ok:true,id:rows[0].id});
