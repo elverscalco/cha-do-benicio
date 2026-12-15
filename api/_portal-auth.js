@@ -14,7 +14,10 @@ export async function requirePortalAdmin(req) {
   } catch { return null; }
   if (!claims.sub || typeof claims.sub !== 'string') return null;
   const sql = db();
-  const admins = await sql`SELECT nome,papel FROM portal_administradores
-    WHERE auth_user_id = ${claims.sub} AND ativo = true LIMIT 1`;
+  const admins = await sql`SELECT a.nome,a.papel FROM portal_administradores a
+    JOIN neon_auth."user" u ON u.id::text = a.auth_user_id
+    WHERE a.auth_user_id = ${claims.sub} AND a.ativo = true
+      AND u.email = a.email AND u."emailVerified" = true
+      AND COALESCE(u.banned,false) = false LIMIT 1`;
   return admins[0] || null;
 }
