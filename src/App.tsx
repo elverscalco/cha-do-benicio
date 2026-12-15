@@ -3,6 +3,7 @@ import Confirmacao from './Confirmacao'
 import Confete from './Confete'
 import Placar from './Placar'
 import Ingresso from './Ingresso'
+import Credenciamento from './Credenciamento'
 
 const titulo = 'BENÍCIO'.split('')
 
@@ -25,6 +26,7 @@ const mimos = [
 const letreiro = ['Chá do Benício', 'Sábado · 06/03/2027', 'Apito inicial às 15h', 'O craque está chegando', 'Confirme sua presença']
 
 export default function App() {
+  if (window.location.hash === '#credenciamento') return <Credenciamento />
   return (
     <>
       <header className="capa">
@@ -70,9 +72,9 @@ export default function App() {
         <section className="band arquibancada" id="ingresso">
           <div className="miolo duas">
             <div>
-              <h2>Seu ingresso está garantido</h2>
+              <h2>Prévia do ingresso</h2>
               <p className="sub">
-                Sábado, 06/03/2027, com apito inicial às 15h. Toque em "Ver no mapa" para chegar ao estádio.
+                Sábado, 06/03/2027, com apito inicial às 15h. O ingresso individual com QR Code aparece após confirmar sua presença.
                 No computador, passe o mouse sobre o ingresso.
               </p>
             </div>
