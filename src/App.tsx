@@ -3,7 +3,7 @@ import Confirmacao from './Confirmacao'
 import Confete from './Confete'
 import Placar from './Placar'
 import Ingresso from './Ingresso'
-import Credenciamento from './Credenciamento'
+import Portal from './Portal'
 
 const titulo = 'BENÍCIO'.split('')
 
@@ -26,7 +26,7 @@ const mimos = [
 const letreiro = ['Chá do Benício', 'Sábado · 06/03/2027', 'Apito inicial às 15h', 'O craque está chegando', 'Confirme sua presença']
 
 export default function App() {
-  if (window.location.hash === '#credenciamento') return <Credenciamento />
+  if (window.location.hash === '#gestao' || window.location.hash === '#credenciamento') return <Portal />
   return (
     <>
       <header className="capa">
