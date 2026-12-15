@@ -1,11 +1,11 @@
-import { createHash, timingSafeEqual } from 'node:crypto';
+import { createHash } from 'node:crypto';
+import { adminAuthorized } from './_admin.js';
 import { db, respond } from './_db.js';
 export default async function handler(req, res) {
   if (req.method !== 'POST') return respond(res, 405, { error: 'Método não permitido' });
-  const expected = process.env.CHECKIN_SECRET;
-  const provided = String(req.headers.authorization || '').replace(/^Bearer /i, '');
-  if (!expected || Buffer.byteLength(expected) !== Buffer.byteLength(provided) || !timingSafeEqual(Buffer.from(expected), Buffer.from(provided)))
-    return respond(res, 401, { error: 'Acesso restrito à organização' });
+  if (!adminAuthorized(req)) return respond(res, 401, { error: 'Acesso restrito à organização' });
+  const origin = req.headers.origin;
+  if (origin && origin !== 'https://' + req.headers.host) return respond(res, 403, { error: 'Origem não autorizada' });
   const token = typeof req.body?.token === 'string' ? req.body.token : '';
   if (!/^[a-f0-9]{64}$/.test(token)) return respond(res, 400, { status: 'invalido' });
   try {
