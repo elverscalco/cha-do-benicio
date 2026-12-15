@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from 'react'
 import { siteOficial } from './config'
 import Confete from './Confete'
+import Voucher from './Voucher'
 
 type Estado = 'livre' | 'enviando' | 'ok' | 'erro'
 const CHAVE_LOCAL = 'cha-benicio-confirmado-v2'
@@ -21,7 +22,7 @@ export default function Confirmacao() {
     const f = new FormData(e.currentTarget)
     if (f.get('site')) return // campo isca para robôs
     const nome = String(f.get('nome') ?? '').trim()
-    const pessoas = vai ? Number(f.get('pessoas') || 1) : 1
+    const pessoas = 1
     const recado = String(f.get('recado') ?? '').trim() || null
     setEstado('enviando')
     try {
@@ -64,7 +65,7 @@ export default function Confirmacao() {
         <p className="gooool">{confirmada ? "GOOOL!" : "Obrigada!"}</p>
         <p className="ok-t">{confirmada ? "Presença confirmada" : "Resposta registrada"}{quem ? `, ${quem}` : ""}!</p>
         <p>A família do Benício já recebeu sua resposta.</p>
-        {voucher && <div className="voucher"><p><strong>Seu código exclusivo de ingresso:</strong></p><code style={{overflowWrap:"anywhere"}}>{voucher}</code><p>Guarde este código. O ingresso com QR Code estará disponível na próxima etapa.</p><button type="button" className="sec" onClick={() => navigator.clipboard?.writeText(voucher)}>Copiar código</button></div>}
+        {voucher && <Voucher nome={quem} token={voucher} />}
         <button type="button" className="sec" onClick={() => setEstado('livre')}>
           Enviar outra confirmação
         </button>
@@ -89,12 +90,7 @@ export default function Confirmacao() {
         </div>
       </fieldset>
 
-      {vai && (
-        <>
-          <label htmlFor="pessoas">Quantas pessoas, contando você?</label>
-          <input id="pessoas" name="pessoas" type="number" inputMode="numeric" min={1} max={20} defaultValue={1} required />
-        </>
-      )}
+      {vai && <p className="nota">Cada convidada terá um ingresso individual. Para convidar outra pessoa, faça uma nova confirmação em seu nome.</p>}
 
       <label htmlFor="recado">Recado para a família (opcional)</label>
       <textarea id="recado" name="recado" maxLength={300} rows={3} />
