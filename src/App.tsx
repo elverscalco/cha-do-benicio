@@ -26,7 +26,7 @@ const mimos = [
 const letreiro = ['Chá do Benício', 'Sábado · 06/03/2027', 'Apito inicial às 15h', 'O craque está chegando', 'Confirme sua presença']
 
 export default function App() {
-  if (window.location.hash === '#gestao' || window.location.hash === '#credenciamento') return <Portal />
+  if (window.location.hash === '#gestao' || window.location.hash === '#credenciamento' || new URLSearchParams(window.location.search).has('reset') || new URLSearchParams(window.location.search).has('token')) return <Portal />
   return (
     <>
       <header className="capa">
