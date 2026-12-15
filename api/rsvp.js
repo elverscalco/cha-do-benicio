@@ -1,0 +1,27 @@
+import { createHash, randomBytes, randomUUID } from 'node:crypto';
+import { db, respond } from './_db.js';
+export default async function handler(req, res) {
+  if (req.method !== 'POST') return respond(res, 405, { error: 'Método não permitido' });
+  const { nome, vai, recado, pessoas, site } = req.body || {};
+  if (site) return respond(res, 200, { ok: true });
+  const n = typeof nome === 'string' ? nome.trim().replace(/\s+/g, ' ') : '';
+  const texto = typeof recado === 'string' ? recado.trim() : '';
+  if (n.length < 2 || n.length > 80 || typeof vai !== 'boolean' || texto.length > 300 || !Number.isInteger(pessoas) || pessoas < 1 || pessoas > 20)
+    return respond(res, 400, { error: 'Dados inválidos' });
+  try {
+    const sql = db();
+    const convidadaId = randomUUID();
+    const token = vai ? randomBytes(32).toString('hex') : null;
+    const hash = token ? createHash('sha256').update(token).digest('hex') : null;
+    const statements = [
+      sql`INSERT INTO convidadas(id, nome) VALUES (${convidadaId}, ${n})`,
+      sql`INSERT INTO confirmacoes(convidada_id, status, acompanhantes, recado) VALUES (${convidadaId}, ${vai ? 'confirmada' : 'recusada'}, ${vai ? pessoas - 1 : 0}, ${texto || null})`
+    ];
+    if (vai) statements.push(sql`INSERT INTO vouchers(convidada_id, token_hash) VALUES (${convidadaId}, ${hash})`);
+    await sql.transaction(statements);
+    return respond(res, 201, { ok: true, status: vai ? 'confirmada' : 'recusada', nome: n, token });
+  } catch (err) {
+    console.error('Erro ao confirmar RSVP', err?.code || 'database');
+    return respond(res, 503, { error: 'Serviço temporariamente indisponível' });
+  }
+}
