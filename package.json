@@ -15,7 +15,9 @@
     "@neondatabase/serverless": "^1.0.0",
     "qrcode": "^1.5.4",
     "@neon/auth": "0.8.2",
-    "jose": "6.0.0"
+    "jose": "6.0.0",
+    "@radix-ui/react-tabs": "^1.1.13",
+    "@radix-ui/react-alert-dialog": "^1.1.15"
   },
   "devDependencies": {
     "@eslint/js": "^9.9.0",
