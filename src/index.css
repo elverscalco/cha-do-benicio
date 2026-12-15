@@ -206,3 +206,23 @@ fieldset{border:0;padding:0;margin:0 0 10px}
 .portal-stats>div{padding:20px;background:#1c1c20;border:1px solid #49494f;border-radius:10px;display:grid;gap:6px}
 .portal-stats strong{font:40px Anton,Impact,sans-serif}
 .portal-stats span{color:#d3d3d7}
+
+/* Presentes: vitrine pública e gestão */
+.presentes-escolha{background:linear-gradient(180deg,#151519,#222126);border-block:1px solid #ffffff24}
+.presentes-escolha h3,.portal-gifts h3{font-size:1.3rem;margin:34px 0 16px}
+.presentes-escolha .sub{max-width:760px;color:#dedee3}
+.presentes-grid,.admin-gifts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:16px;margin-block:18px}
+.presente-card{display:flex;flex-direction:column;gap:10px;padding:24px;border:1px solid #ffffff2a;border-radius:16px;background:#ffffff0c}
+.presente-card h4{font-size:1.3rem;margin:0;color:white}
+.presente-card p{margin:0;color:#d6d5de;flex:1}
+.presente-card small{display:block;color:#e8cace}
+.presente-card button{margin-top:8px}
+.presente-tipo{font-size:.73rem;font-weight:800;letter-spacing:.11em;text-transform:uppercase;color:#ffc1c7}
+.portal-tabs{display:flex;gap:10px;flex-wrap:wrap;margin:20px 0}
+.portal-tabs button{min-width:unset}
+.portal-tabs .on{background:#e0001a;color:white}
+.portal-gifts{margin-top:18px}
+.portal-gift-form{display:grid;grid-template-columns:1fr;gap:8px;max-width:640px;padding:22px;background:#ffffff0c;border:1px solid #ffffff26;border-radius:16px}
+.portal-gift-form input,.portal-gift-form select{width:100%;min-height:44px;padding:10px;border-radius:8px;background:#25252b;color:white;border:1px solid #ffffff40}
+.portal-gift-form label{font-weight:700;margin-top:8px}
+.portal-gift-form button{margin-top:10px}
