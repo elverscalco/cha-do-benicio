@@ -1,15 +1,17 @@
 import { createHash, randomBytes, randomUUID } from 'node:crypto';
 import { db, respond } from './_db.js';
+import { allowRequest } from './_rate.js';
 export default async function handler(req, res) {
   if (req.method !== 'POST') return respond(res, 405, { error: 'Método não permitido' });
   const { nome, vai, recado, pessoas, site } = req.body || {};
   if (site) return respond(res, 200, { ok: true });
   const n = typeof nome === 'string' ? nome.trim().replace(/\s+/g, ' ') : '';
   const texto = typeof recado === 'string' ? recado.trim() : '';
-  if (n.length < 2 || n.length > 80 || typeof vai !== 'boolean' || texto.length > 300 || !Number.isInteger(pessoas) || pessoas < 1 || pessoas > 20)
+  if (n.length < 2 || n.length > 80 || typeof vai !== 'boolean' || texto.length > 300 || pessoas !== 1)
     return respond(res, 400, { error: 'Dados inválidos' });
   try {
     const sql = db();
+    if (!(await allowRequest(sql, req, 'rsvp', 6, 60))) return respond(res, 429, { error: 'Limite de confirmações atingido. Tente novamente mais tarde.' });
     const convidadaId = randomUUID();
     const token = vai ? randomBytes(32).toString('hex') : null;
     const hash = token ? createHash('sha256').update(token).digest('hex') : null;
