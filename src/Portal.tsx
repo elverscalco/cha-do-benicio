@@ -18,6 +18,7 @@ async function getPortalToken(): Promise<string | null> {
 export default function Portal(){
  const [email,setEmail]=useState(''),[password,setPassword]=useState('')
  const [recover,setRecover]=useState(false),[newPassword,setNewPassword]=useState('')
+ const [verifyEmail,setVerifyEmail]=useState(false),[otp,setOtp]=useState('')
  const resetToken=new URLSearchParams(window.location.search).get('token')
  const [profile,setProfile]=useState<Profile|null>(null)
  const [busy,setBusy]=useState(false),[notice,setNotice]=useState('')
@@ -48,6 +49,27 @@ export default function Portal(){
    await authClient.requestPasswordReset({email:email.trim(),redirectTo:window.location.origin+'/?reset=1'})
    setNotice('Se este e-mail pertence a uma conta autorizada, você receberá instruções para definir sua senha.')
   }catch{setNotice('Não foi possível solicitar as instruções agora.')}finally{setBusy(false)}
+ }
+ async function requestVerification(event:FormEvent<HTMLFormElement>){
+  event.preventDefault();if(!authClient)return;setBusy(true);setNotice('')
+  try{
+   const {error}=await authClient.$fetch('/email-otp/send-verification-otp',{
+    method:'POST',body:{email:email.trim(),type:'email-verification'}
+   })
+   if(error)throw new Error(error.message||'Não foi possível enviar o código.')
+   setNotice('Caso o e-mail esteja cadastrado, enviaremos um código de verificação. Confira sua caixa de entrada.')
+  }catch(error){setNotice(error instanceof Error?error.message:'Falha ao solicitar verificação.')}finally{setBusy(false)}
+ }
+ async function confirmVerification(){
+  if(!authClient)return;setBusy(true);setNotice('')
+  try{
+   const {error}=await authClient.$fetch('/email-otp/verify-email',{
+    method:'POST',body:{email:email.trim(),otp:otp.trim()}
+   })
+   if(error)throw new Error(error.message||'Código inválido ou expirado.')
+   setVerifyEmail(false);setOtp('')
+   setNotice('E-mail confirmado. Agora entre com sua senha ou use Criar ou recuperar senha.')
+  }catch(error){setNotice(error instanceof Error?error.message:'Não foi possível confirmar seu e-mail.')}finally{setBusy(false)}
  }
  async function applyNewPassword(event:FormEvent<HTMLFormElement>){
   event.preventDefault();if(!authClient||!resetToken)return
@@ -99,6 +121,17 @@ export default function Portal(){
       <button type="submit" disabled={busy}>{busy?'Autenticando...':'Acessar portal'}</button>
       <button type="button" className="sec" onClick={()=>setRecover(true)}>Criar ou recuperar senha pelo e-mail</button>
      </form>}
+    {!resetToken&&<div className="portal-verify">
+     <button type="button" className="sec" onClick={()=>{setVerifyEmail(v=>!v);setNotice('')}}>Verificar meu e-mail</button>
+     {verifyEmail&&<form onSubmit={requestVerification}>
+      <label htmlFor="portal-email-verify">E-mail cadastrado</label>
+      <input id="portal-email-verify" type="email" required value={email} onChange={e=>setEmail(e.target.value)}/>
+      <button type="submit" disabled={busy}>Enviar código de verificação</button>
+      <label htmlFor="portal-otp">Código recebido por e-mail</label>
+      <input id="portal-otp" type="text" inputMode="numeric" autoComplete="one-time-code" required value={otp} onChange={e=>setOtp(e.target.value)} placeholder="Digite o código"/>
+      <button type="button" onClick={()=>void confirmVerification()} disabled={busy||!otp.trim()}>Confirmar e-mail</button>
+     </form>}
+    </div>}
     <p className="nota">O acesso depende de convite autorizado pela família. Não há cadastro público.</p>
    </section>:<section>
     <div className="portal-top"><h2>Olá, {profile.admin.nome}</h2><button className="sec" type="button" onClick={logout}>Sair</button></div>
