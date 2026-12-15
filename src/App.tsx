@@ -51,7 +51,7 @@ export default function App() {
           <Placar />
           <div className="botoes">
             <a className="cta" href="#confirmar">Confirmar presença</a>
-            <a className="cta sec" href="#ingresso">Ver meu ingresso</a>
+            <a className="cta sec" href="#confirmar">Acessar meu voucher</a>
           </div>
         </div>
       </header>
