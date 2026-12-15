@@ -1,9 +1,9 @@
 import { useState, type FormEvent } from 'react'
-import { supabase, siteOficial } from './config'
+import { siteOficial } from './config'
 import Confete from './Confete'
 
 type Estado = 'livre' | 'enviando' | 'ok' | 'erro'
-const CHAVE_LOCAL = 'cha-benicio-confirmado'
+const CHAVE_LOCAL = 'cha-benicio-confirmado-v2'
 
 function jaConfirmou() {
   try { return localStorage.getItem(CHAVE_LOCAL) } catch { return null }
@@ -12,7 +12,9 @@ function jaConfirmou() {
 export default function Confirmacao() {
   const [vai, setVai] = useState(true)
   const [estado, setEstado] = useState<Estado>(jaConfirmou() ? 'ok' : 'livre')
-  const [quem, setQuem] = useState(jaConfirmou() ?? '')
+  const [quem, setQuem] = useState(() => { try { return JSON.parse(jaConfirmou() || '{}').nome || '' } catch { return '' } })
+  const [voucher, setVoucher] = useState<string | null>(() => { try { return JSON.parse(jaConfirmou() || '{}').token || null } catch { return null } })
+  const [confirmada, setConfirmada] = useState(() => { try { return JSON.parse(jaConfirmou() || '{}').status !== 'recusada' } catch { return true } })
 
   async function enviar(e: FormEvent<HTMLFormElement>) {
     e.preventDefault()
@@ -23,18 +25,17 @@ export default function Confirmacao() {
     const recado = String(f.get('recado') ?? '').trim() || null
     setEstado('enviando')
     try {
-      const r = await fetch(`${supabase.url}/rest/v1/${supabase.tabela}`, {
+      const r = await fetch('/api/rsvp', {
         method: 'POST',
-        headers: {
-          apikey: supabase.chave,
-          'Content-Type': 'application/json',
-          Prefer: 'return=minimal',
-        },
-        body: JSON.stringify({ nome, pessoas, vai, recado }),
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ nome, pessoas, vai, recado, site: '' }),
       })
-      if (!r.ok) throw new Error(String(r.status))
-      try { localStorage.setItem(CHAVE_LOCAL, nome) } catch { /* sem armazenamento local */ }
+      const result = await r.json()
+      if (!r.ok) throw new Error(result.error || String(r.status))
+      try { localStorage.setItem(CHAVE_LOCAL, JSON.stringify({ nome, token: result.token, status: result.status })) } catch { /* sem armazenamento local */ }
       setQuem(nome)
+      setVoucher(result.token)
+      setConfirmada(vai)
       setEstado('ok')
     } catch {
       setEstado('erro')
@@ -60,9 +61,10 @@ export default function Confirmacao() {
             <path d="M0-17v10M7-2l9-4M4 6l6 9M-4 6l-6 9M-7-2l-9-4" stroke="#0b0b0d" strokeWidth="2" />
           </g>
         </svg>
-        <p className="gooool">GOOOL!</p>
-        <p className="ok-t">Presença confirmada{quem ? `, ${quem}` : ''}!</p>
+        <p className="gooool">{confirmada ? "GOOOL!" : "Obrigada!"}</p>
+        <p className="ok-t">{confirmada ? "Presença confirmada" : "Resposta registrada"}{quem ? `, ${quem}` : ""}!</p>
         <p>A família do Benício já recebeu sua resposta.</p>
+        {voucher && <div className="voucher"><p><strong>Seu código exclusivo de ingresso:</strong></p><code style={{overflowWrap:"anywhere"}}>{voucher}</code><p>Guarde este código. O ingresso com QR Code estará disponível na próxima etapa.</p><button type="button" className="sec" onClick={() => navigator.clipboard?.writeText(voucher)}>Copiar código</button></div>}
         <button type="button" className="sec" onClick={() => setEstado('livre')}>
           Enviar outra confirmação
         </button>
