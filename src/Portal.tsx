@@ -47,7 +47,7 @@ export default function Portal(){
  async function recoverAccess(event:FormEvent<HTMLFormElement>){
   event.preventDefault();if(!authClient)return;setBusy(true);setNotice('')
   try{
-   const {error}=await authClient.forgetPassword.emailOtp({email:email.trim()})
+   const {error}=await authClient.$fetch('/email-otp/request-password-reset',{method:'POST',body:{email:email.trim()}})
    if(error)throw new Error(error.message||'Não foi possível solicitar o código.')
    setResetCodeSent(true)
    setNotice('Se este e-mail estiver cadastrado, você receberá um código para definir sua senha.')
@@ -56,7 +56,7 @@ export default function Portal(){
  async function requestVerification(event:FormEvent<HTMLFormElement>){
   event.preventDefault();if(!authClient)return;setBusy(true);setNotice('')
   try{
-   const {error}=await authClient.emailOtp.sendVerificationOtp({email:email.trim(),type:'email-verification'})
+   const {error}=await authClient.$fetch('/email-otp/send-verification-otp',{method:'POST',body:{email:email.trim(),type:'email-verification'}})
    if(error)throw new Error(error.message||'Não foi possível enviar o código.')
    setNotice('Caso o e-mail esteja cadastrado, enviaremos um código de verificação. Confira sua caixa de entrada.')
   }catch(error){setNotice(error instanceof Error?error.message:'Falha ao solicitar verificação.')}finally{setBusy(false)}
@@ -64,7 +64,7 @@ export default function Portal(){
  async function confirmVerification(){
   if(!authClient)return;setBusy(true);setNotice('')
   try{
-   const {error}=await authClient.emailOtp.verifyEmail({email:email.trim(),otp:otp.trim()})
+   const {error}=await authClient.$fetch('/email-otp/verify-email',{method:'POST',body:{email:email.trim(),otp:otp.trim()}})
    if(error)throw new Error(error.message||'Código inválido ou expirado.')
    setVerifyEmail(false);setOtp('')
    setNotice('E-mail confirmado. Agora entre com sua senha ou use Criar ou recuperar senha.')
@@ -75,7 +75,7 @@ export default function Portal(){
   if(newPassword.length<12){setNotice('Escolha uma senha com pelo menos 12 caracteres.');return}
   setBusy(true);setNotice('')
   try{
-   const {error}=await authClient.emailOtp.resetPassword({email:email.trim(),otp:resetOtp.trim(),password:newPassword})
+   const {error}=await authClient.$fetch('/email-otp/reset-password',{method:'POST',body:{email:email.trim(),otp:resetOtp.trim(),password:newPassword}})
    if(error)throw new Error(error.message||'Código inválido ou expirado.')
    setNewPassword('');setResetOtp('');setResetCodeSent(false);setRecover(false)
    setNotice('Senha definida com sucesso. Agora entre com seu e-mail e senha.')
