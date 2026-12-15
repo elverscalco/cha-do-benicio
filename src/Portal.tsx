@@ -52,7 +52,7 @@ export default function Portal(){
   event.preventDefault();setBusy(true);setNotice('')
   try{
    const token=await getPortalToken();if(!token)throw new Error('Sessão expirada')
-   const payload={id:editingGift,nome:giftType==='fralda'? 'Pampers Premium Care '+giftSize:giftName,categoria:giftType,tamanho:giftType==='fralda'?giftSize:null,descricao:giftDescription,quantidade:giftQty,ativo:true}
+   const payload={id:editingGift,nome:giftType==='fralda'? 'Pampers Premium Care '+giftSize:giftName,categoria:giftType,tamanho:giftType==='fralda'?giftSize:null,descricao:giftDescription,quantidade:giftType==='item'?1:giftQty,ativo:true}
    const r=await fetch('/api/portal-presentes',{method:editingGift?'PATCH':'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+token},body:JSON.stringify(payload)})
    const data=await r.json();if(!r.ok)throw new Error(data.error||'Não foi possível salvar')
    setEditingGift(null);setGiftName('');setGiftDescription('');setGiftQty(1);await loadGifts();setNotice('Lista de presentes atualizada.')
@@ -219,8 +219,7 @@ export default function Portal(){
       {giftType==='fralda'?<><label htmlFor="g-size">Tamanho</label><select id="g-size" value={giftSize} onChange={e=>setGiftSize(e.target.value)}>{['RN','P','M','G','XG','XXG'].map(t=><option key={t}>{t}</option>)}</select></>:<><label htmlFor="g-name">Nome do presente</label><input id="g-name" required minLength={2} maxLength={120} value={giftName} onChange={e=>setGiftName(e.target.value)} placeholder="Ex.: Banheira para bebê"/></>}
       <label htmlFor="g-desc">Descrição ou preferência (opcional)</label>
       <input id="g-desc" maxLength={300} value={giftDescription} onChange={e=>setGiftDescription(e.target.value)} placeholder="Modelo, cor, tamanho ou detalhe"/>
-      <label htmlFor="g-qty">{giftType==='fralda'?'Quantidade de pacotes desejados':'Quantidade disponível'}</label>
-      <input id="g-qty" type="number" required min={0} max={10000} value={giftQty} onChange={e=>setGiftQty(Number(e.target.value))}/>
+      {giftType==='fralda'?<><label htmlFor="g-qty">Quantidade de pacotes desejados</label><input id="g-qty" type="number" required min={0} max={10000} value={giftQty} onChange={e=>setGiftQty(Number(e.target.value))}/></>:<p className="nota">Presente individual: uma unidade, reservada por uma única convidada.</p>}
       <button disabled={busy} type="submit">{editingGift?'Salvar alterações':'Adicionar presente'}</button>
       {editingGift&&<button className="sec" type="button" onClick={()=>{setEditingGift(null);setGiftName('');setGiftDescription('');setGiftQty(1)}}>Cancelar edição</button>}
      </form>
