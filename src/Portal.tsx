@@ -146,10 +146,12 @@ export default function Portal(){
       <label htmlFor="portal-email-verify">E-mail cadastrado</label>
       <input id="portal-email-verify" type="email" required value={email} onChange={e=>setEmail(e.target.value)}/>
       <button type="submit" disabled={busy}>Enviar código de verificação</button>
+     </form>}
+     {verifyEmail&&<div>
       <label htmlFor="portal-otp">Código recebido por e-mail</label>
       <input id="portal-otp" type="text" inputMode="numeric" autoComplete="one-time-code" required value={otp} onChange={e=>setOtp(e.target.value)} placeholder="Digite o código"/>
       <button type="button" onClick={()=>void confirmVerification()} disabled={busy||!otp.trim()}>Confirmar e-mail</button>
-     </form>}
+     </div>}
     </div>}
     <p className="nota">O acesso depende de convite autorizado pela família. Não há cadastro público.</p>
    </section>:<section>
