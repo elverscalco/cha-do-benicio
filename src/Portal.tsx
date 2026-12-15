@@ -8,6 +8,8 @@ const authClient = authUrl ? createAuthClient(authUrl) : null
 
 export default function Portal(){
  const [email,setEmail]=useState(''),[password,setPassword]=useState('')
+ const [recover,setRecover]=useState(false),[newPassword,setNewPassword]=useState('')
+ const resetToken=new URLSearchParams(window.location.search).get('token')
  const [profile,setProfile]=useState<Profile|null>(null)
  const [busy,setBusy]=useState(false),[notice,setNotice]=useState('')
  const [code,setCode]=useState(''),[checked,setChecked]=useState<CheckResult|null>(null)
@@ -31,6 +33,25 @@ export default function Portal(){
    await refresh()
   }catch{setNotice('Falha de conexão na autenticação.')}finally{setBusy(false)}
  }
+ async function recoverAccess(event:FormEvent<HTMLFormElement>){
+  event.preventDefault();if(!authClient)return;setBusy(true);setNotice('')
+  try{
+   await authClient.requestPasswordReset({email:email.trim(),redirectTo:window.location.origin+'/?reset=1'})
+   setNotice('Se este e-mail pertence a uma conta autorizada, você receberá instruções para definir sua senha.')
+  }catch{setNotice('Não foi possível solicitar as instruções agora.')}finally{setBusy(false)}
+ }
+ async function applyNewPassword(event:FormEvent<HTMLFormElement>){
+  event.preventDefault();if(!authClient||!resetToken)return
+  if(newPassword.length<12){setNotice('Escolha uma senha com pelo menos 12 caracteres.');return}
+  setBusy(true);setNotice('')
+  try{
+   const {error}=await authClient.resetPassword({newPassword,token:resetToken})
+   if(error){setNotice(error.message||'O link pode ter expirado. Solicite um novo.');return}
+   setNewPassword('');setRecover(false)
+   window.history.replaceState(null,'',window.location.pathname+'#gestao')
+   setNotice('Senha criada com sucesso. Agora entre com seu e-mail e a nova senha.')
+  }catch{setNotice('Não foi possível definir a senha.')}finally{setBusy(false)}
+ }
  async function logout(){if(authClient)await authClient.signOut();setProfile(null);setChecked(null)}
  async function checkin(event:FormEvent<HTMLFormElement>){
   event.preventDefault();if(!authClient)return;setBusy(true);setChecked(null);setNotice('')
@@ -52,14 +73,24 @@ export default function Portal(){
    !profile?<section className="portal-login">
     <h2>Acesso administrativo</h2>
     <p>Somente Elver e Ana, após ativação individual por e-mail, poderão acessar.</p>
-    <form onSubmit={login}>
-     <label htmlFor="portal-email">E-mail</label>
-     <input id="portal-email" type="email" required value={email} onChange={e=>setEmail(e.target.value)} autoComplete="username"/>
-     <label htmlFor="portal-senha">Senha</label>
-     <input id="portal-senha" type="password" required value={password} onChange={e=>setPassword(e.target.value)} autoComplete="current-password"/>
-     <button type="submit" disabled={busy}>{busy?'Autenticando...':'Acessar portal'}</button>
-    </form>
-    <p className="nota">A ativação inicial e a recuperação de senha serão liberadas depois que os e-mails das duas contas forem cadastrados com segurança.</p>
+    {resetToken?<form onSubmit={applyNewPassword}>
+      <label htmlFor="portal-nova-senha">Crie sua senha de acesso</label>
+      <input id="portal-nova-senha" type="password" minLength={12} required value={newPassword} onChange={e=>setNewPassword(e.target.value)} autoComplete="new-password"/>
+      <button type="submit" disabled={busy}>{busy?'Salvando...':'Definir minha senha'}</button>
+     </form>:recover?<form onSubmit={recoverAccess}>
+      <label htmlFor="portal-recuperacao">E-mail autorizado</label>
+      <input id="portal-recuperacao" type="email" required value={email} onChange={e=>setEmail(e.target.value)} autoComplete="email"/>
+      <button type="submit" disabled={busy}>Enviar instruções por e-mail</button>
+      <button type="button" className="sec" onClick={()=>setRecover(false)}>Voltar ao login</button>
+     </form>:<form onSubmit={login}>
+      <label htmlFor="portal-email">E-mail</label>
+      <input id="portal-email" type="email" required value={email} onChange={e=>setEmail(e.target.value)} autoComplete="username"/>
+      <label htmlFor="portal-senha">Senha</label>
+      <input id="portal-senha" type="password" required value={password} onChange={e=>setPassword(e.target.value)} autoComplete="current-password"/>
+      <button type="submit" disabled={busy}>{busy?'Autenticando...':'Acessar portal'}</button>
+      <button type="button" className="sec" onClick={()=>setRecover(true)}>Criar ou recuperar senha pelo e-mail</button>
+     </form>}
+    <p className="nota">O acesso depende de convite autorizado pela família. Não há cadastro público.</p>
    </section>:<section>
     <div className="portal-top"><h2>Olá, {profile.admin.nome}</h2><button className="sec" type="button" onClick={logout}>Sair</button></div>
     <div className="portal-stats">
