@@ -6,6 +6,15 @@ type CheckResult = {status:'validado'|'utilizado'|'invalido'; nome?:string;check
 const authUrl = import.meta.env.VITE_NEON_AUTH_URL
 const authClient = authUrl ? createAuthClient(authUrl) : null
 
+// O SDK Neon Auth não expõe token() no tipo do cliente atual.
+// O endpoint JWT /token fornece a credencial curta para nossas APIs protegidas.
+async function getPortalToken(): Promise<string | null> {
+ if (!authClient) return null
+ const { data, error } = await authClient.$fetch<{ token: string }>('/token')
+ if (error || !data?.token) return null
+ return data.token
+}
+
 export default function Portal(){
  const [email,setEmail]=useState(''),[password,setPassword]=useState('')
  const [recover,setRecover]=useState(false),[newPassword,setNewPassword]=useState('')
@@ -16,9 +25,9 @@ export default function Portal(){
  const refresh=useCallback(async()=>{
   if(!authClient)return
   try{
-   const {data,error}=await authClient.token()
-   if(error||!data?.token){setProfile(null);return}
-   const response=await fetch('/api/portal-me',{headers:{Authorization:'Bearer '+data.token},cache:'no-store'})
+   const token = await getPortalToken()
+   if(!token){setProfile(null);return}
+   const response=await fetch('/api/portal-me',{headers:{Authorization:'Bearer '+token},cache:'no-store'})
    if(!response.ok){setProfile(null);if(response.status===403)setNotice('Esta conta não está autorizada como administradora do evento.');return}
    setProfile(await response.json());setNotice('')
   }catch{setNotice('Não foi possível carregar os dados da gestão.')}
@@ -56,9 +65,9 @@ export default function Portal(){
  async function checkin(event:FormEvent<HTMLFormElement>){
   event.preventDefault();if(!authClient)return;setBusy(true);setChecked(null);setNotice('')
   try{
-   const t=await authClient.token()
-   if(!t.data?.token)throw new Error('Sua sessão expirou. Entre novamente.')
-   const response=await fetch('/api/portal-checkin',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+t.data.token},body:JSON.stringify({token:code})})
+   const token=await getPortalToken()
+   if(!token)throw new Error('Sua sessão expirou. Entre novamente.')
+   const response=await fetch('/api/portal-checkin',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+token},body:JSON.stringify({token:code})})
    const data=await response.json()
    if(!response.ok)throw new Error(data.error||'Falha na validação.')
    setChecked(data);setCode('');await refresh()
