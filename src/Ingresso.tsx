@@ -45,7 +45,7 @@ export default function Ingresso() {
           </dl>
         </div>
         <div className="ing-canhoto">
-          <p>Setor <b>Família</b> · Admite você e quem você ama</p>
+          <p>Prévia ilustrativa · O acesso exige confirmação individual</p>
           <span className="ing-barras" aria-hidden="true" />
         </div>
         <div className="ing-brilho" aria-hidden="true" />
