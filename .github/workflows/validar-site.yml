@@ -1,0 +1,25 @@
+name: Validar Chá do Benício
+
+on:
+  push:
+    branches:
+      - feature/voucher-checkin
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Obter código
+        uses: actions/checkout@v4
+      - name: Configurar Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Instalar dependências atuais
+        run: npm install --no-audit --no-fund
+      - name: Compilar e validar TypeScript
+        run: npm run build
