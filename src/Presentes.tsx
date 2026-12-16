@@ -20,8 +20,8 @@ export default function Presentes() {
  const valores=['Voucher carinho de R$ 50','Voucher presente de R$ 100','Voucher especial de R$ 150','Voucher torcida de R$ 200','Voucher livre: combinar com a família']
  const [ingressos,setIngressos]=useState(()=>listarIngressos().filter(x=>x.status==='confirmada'&&x.token))
  const [tokenSelecionado,setTokenSelecionado]=useState(()=>ingressoSelecionado()?.token||'')
- function refresh(){void fetch('/api/presentes',{cache:'no-store'}).then(r=>r.json()).then(d=>setItems(d.items||[])).catch(()=>setNotice('Não foi possível carregar os presentes.'))}
- useEffect(()=>{refresh();const atualizar=()=>{setIngressos(listarIngressos().filter(x=>x.status==='confirmada'&&x.token));setTokenSelecionado(ingressoSelecionado()?.token||'');setChosen([])};window.addEventListener('benicio-ingressos-atualizados',atualizar);return()=>window.removeEventListener('benicio-ingressos-atualizados',atualizar)},[])
+ async function refresh(){try{const r=await fetch('/api/presentes',{cache:'no-store'});if(!r.ok)throw Error();const d=await r.json();setItems(d.items||[])}catch{setNotice('Não foi possível carregar os presentes.')}}
+ useEffect(()=>{void refresh();const timer=window.setInterval(()=>void refresh(),10000);const atualizar=()=>{setIngressos(listarIngressos().filter(x=>x.status==='confirmada'&&x.token));setTokenSelecionado(ingressoSelecionado()?.token||'');setChosen([])};window.addEventListener('benicio-ingressos-atualizados',atualizar);return()=>{window.clearInterval(timer);window.removeEventListener('benicio-ingressos-atualizados',atualizar)}},[])
  async function prometer(tipo:'sugestao'|'experiencia'|'valor',titulo:string){
   const token=tokenSelecionado||ingressoSelecionado()?.token||''
   if(!token){setNotice('Confirme sua presença primeiro para registrar um presente.');document.getElementById('confirmar')?.scrollIntoView({behavior:'smooth'});return}
@@ -43,12 +43,12 @@ export default function Presentes() {
   try {
    const response=await fetch('/api/presentes',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({token,presenteId:id})})
    const data=await response.json()
-   if(data.status==='reservado'){setChosen(old=>[...old,data.nome||'Presente']);setNotice('Presente reservado com sucesso. Obrigada pelo carinho!')}
+   if(data.status==='reservado'){setItems(old=>old.map(p=>p.id===id?{...p,reservados:p.reservados+1,disponiveis:Math.max(0,p.disponiveis-1)}:p));setChosen(old=>[...old,data.nome||'Presente']);setNotice('Presente reservado com sucesso. Obrigada pelo carinho!')}
    else if(data.status==='ja_reservado'){setNotice('Você já reservou este item. Escolha outro.')}
    else if(data.status==='esgotado'){setNotice('Esse presente acabou de ser reservado. Escolha outro disponível.')}
    else if(data.status==='convite_invalido'){setNotice('Seu ingresso não está válido para reservar. Confirme sua presença.')}
    else setNotice(data.error||'Não foi possível reservar.')
-   refresh()
+   await refresh()
   }catch{setNotice('Erro de conexão. Tente novamente.')}finally{setBusy(null)}
  }
  const fraldas=items.filter(x=>x.categoria==='fralda')
@@ -75,16 +75,15 @@ export default function Presentes() {
      <Button disabled={busy!==null||customGift.trim().length<2} onClick={()=>void prometer('sugestao',customGift)}>Registrar meu presente</Button>
     </div>
     <div className="presentes-extra-card">
-     <span className="presente-tipo">VALE EXPERIÊNCIA</span>
-     <h3>Memórias valem mais que qualquer troféu!</h3>
+     <span className="presente-tipo">VOUCHERS DE EXPERIÊNCIA E VALOR</span>
+     <h3>Um carinho para o futuro craque</h3>
+     <h4>Vale experiência</h4>
+     
      <p>Escolha uma promessa divertida para o Benício. Este voucher é simbólico e não exige pagamento.</p>
      <label htmlFor="experiencia-opcao">Escolha sua aventura</label>
      <select id="experiencia-opcao" value={experienceChoice} onChange={e=>setExperienceChoice(e.target.value)}><option value="">Selecione uma experiência</option>{experiencias.map(t=><option key={t}>{t}</option>)}</select>
      <Button disabled={busy!==null||!experienceChoice} onClick={()=>void prometer('experiencia',experienceChoice)}>Prometer essa experiência</Button>
-    </div>
-    <div className="presentes-extra-card">
-     <span className="presente-tipo">VOUCHER DE VALOR</span>
-     <h3>Um carinho para o futuro craque</h3>
+     <h4>Voucher de valor</h4>
      <p>Se quiser, você pode presentear o Benício via Pix. Escolha um valor sugerido e faça a transferência diretamente no aplicativo do seu banco. O registro do voucher não confirma o pagamento.</p>
      <label htmlFor="valor-opcao">Valor que gostaria de oferecer</label>
      <select id="valor-opcao" value={voucherChoice} onChange={e=>setVoucherChoice(e.target.value)}><option value="">Escolha um voucher</option>{valores.map(v=><option key={v}>{v}</option>)}</select>
