@@ -13,7 +13,8 @@ export default async function handler(req,res) {
   if(req.method==='GET') {
    const items=await sql`SELECT id,nome,categoria,tamanho,descricao,quantidade,reservados,ativo,ordem, (quantidade-reservados)::int AS disponiveis FROM presentes ORDER BY categoria DESC,ordem,nome`;
    const reservas=await sql`SELECT r.presente_id,r.reservado_em,c.nome AS convidada FROM presentes_reservas r JOIN convidadas c ON c.id=r.convidada_id ORDER BY r.reservado_em DESC`;
-   return respond(res,200,{items,reservas});
+   const promessas=await sql`SELECT p.id,p.tipo,p.titulo,p.criado_em,c.nome AS convidada FROM presentes_promessas p JOIN convidadas c ON c.id=p.convidada_id ORDER BY p.criado_em DESC`;
+   return respond(res,200,{items,reservas,promessas});
   }
   const body=req.body||{};
   if(req.method==='DELETE') {
