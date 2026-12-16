@@ -23,17 +23,17 @@ export default function Presentes() {
  async function refresh(){try{const r=await fetch('/api/presentes',{cache:'no-store'});if(!r.ok)throw Error();const d=await r.json();setItems(d.items||[])}catch{setNotice('Não foi possível carregar os presentes.')}}
  useEffect(()=>{void refresh();const timer=window.setInterval(()=>void refresh(),10000);const atualizar=()=>{setIngressos(listarIngressos().filter(x=>x.status==='confirmada'&&x.token));setTokenSelecionado(ingressoSelecionado()?.token||'');setChosen([])};window.addEventListener('benicio-ingressos-atualizados',atualizar);return()=>{window.clearInterval(timer);window.removeEventListener('benicio-ingressos-atualizados',atualizar)}},[])
  async function prometer(tipo:'sugestao'|'experiencia'|'valor',titulo:string){
-  const token=tokenSelecionado||ingressoSelecionado()?.token||''
-  if(!token){setNotice('Confirme sua presença primeiro para registrar um presente.');document.getElementById('confirmar')?.scrollIntoView({behavior:'smooth'});return}
+  const token=ingressoSelecionado()?.token||tokenSelecionado||''
+  if(!token){setNotice('Confirme sua presença primeiro para registrar um presente.');return}
   if(titulo.trim().length<2){setNotice('Escolha ou escreva o presente que você deseja oferecer.');return}
-  setBusy(tipo);setNotice('')
+  setBusy(tipo);setNotice('Registrando sua escolha...')
   try{
    const r=await fetch('/api/presentes',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({token,tipo,titulo:titulo.trim()})})
    const d=await r.json()
-   if(d.status==='reservado'){setChosen(old=>[...old,d.nome||titulo]);if(tipo==='sugestao')setCustomGift('');if(tipo==='experiencia')setExperienceChoice('');if(tipo==='valor')setVoucherChoice('');setNotice('Sua escolha foi registrada com carinho. Obrigada!')}
+   if(r.ok&&d.status==='reservado'){setChosen(old=>[...old,d.nome||titulo]);if(tipo==='sugestao')setCustomGift('');if(tipo==='experiencia')setExperienceChoice('');if(tipo==='valor')setVoucherChoice('');setNotice('Sua escolha foi registrada com carinho. Obrigada!')}
    else if(d.status==='ja_reservado'){setNotice('Esta escolha já foi registrada. Você pode escolher outra.')}
    else if(d.status==='convite_invalido')setNotice('Confirme primeiro a presença para escolher.')
-   else setNotice(d.error||'Não foi possível salvar a escolha.')
+   else setNotice(d.error||('Não foi possível salvar a escolha. Código '+r.status))
   }catch{setNotice('Falha de conexão. Tente novamente.')}finally{setBusy(null)}
  }
  async function reservar(id:string) {
@@ -82,13 +82,13 @@ export default function Presentes() {
      <p>Escolha uma promessa divertida para o Benício. Este voucher é simbólico e não exige pagamento.</p>
      <label htmlFor="experiencia-opcao">Escolha sua aventura</label>
      <select id="experiencia-opcao" value={experienceChoice} onChange={e=>setExperienceChoice(e.target.value)}><option value="">Selecione uma experiência</option>{experiencias.map(t=><option key={t} value={t}>{t}</option>)}</select>
-     <Button type="button" disabled={busy!==null||!experienceChoice} onClick={()=>void prometer('experiencia',experienceChoice)}>Prometer essa experiência</Button>
+     <Button type="button" disabled={busy!==null||!experienceChoice} onClick={()=>void prometer('experiencia',experienceChoice)}>{busy==='experiencia'?'Registrando...':'Prometer essa experiência'}</Button>{notice&&<p role="status" aria-live="polite">{notice}</p>}
      </div><div style={{display:"flex",flexDirection:"column",gap:8,marginTop:20}}><h4>Voucher de valor (independente da experiência)</h4>
      <p>Se quiser, você pode presentear o Benício via Pix. Escolha um valor sugerido e faça a transferência diretamente no aplicativo do seu banco. O registro do voucher não confirma o pagamento.</p>
      <label htmlFor="valor-opcao">Valor que gostaria de oferecer</label>
      <select id="valor-opcao" value={voucherChoice} onChange={e=>setVoucherChoice(e.target.value)}><option value="">Escolha um voucher</option>{valores.map(v=><option key={v} value={v}>{v}</option>)}</select>
      <div className="voucher-pix"><span>Chave Pix CPF</span><strong>{chavePix}</strong><Button variant="outline" type="button" onClick={()=>{void navigator.clipboard.writeText(chavePix).then(()=>setPixCopied(true)).catch(()=>setNotice('Copie manualmente a chave Pix exibida.'))}}>{pixCopied?'Chave copiada!':'Copiar chave Pix'}</Button><small>Antes de transferir, confira o nome do destinatário no aplicativo do banco. O pagamento não é processado nem verificado pelo convite.</small></div>
-     <Button type="button" disabled={busy!==null||!voucherChoice} onClick={()=>void prometer('valor',voucherChoice)}>Registrar voucher financeiro</Button></div>
+     <Button type="button" disabled={busy!==null||!voucherChoice} onClick={()=>void prometer('valor',voucherChoice)}>{busy==='valor'?'Registrando...':'Registrar voucher financeiro'}</Button>{notice&&<p role="status" aria-live="polite" style={{padding:12,border:'1px solid currentColor',borderRadius:8}}>{notice}</p>}</div>
     </div>
    </div>
   </div>
