@@ -333,3 +333,18 @@ button.spfc-ui-button--sm{min-height:36px;padding:7px 12px;font-size:14px}
 .presente-convidada label{display:block;font-weight:700;margin-bottom:8px}
 .presente-convidada select{width:100%;padding:12px;border:1px solid #d6d6da;border-radius:6px;background:#fff;color:#111;font-size:17px}
 .presente-convidada p{margin:8px 0 0}
+
+/* Escolhas afetivas: sugestões livres, vouchers de experiências e valores */
+.presentes-opcoes-abertas{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin:38px 0 12px}
+.presentes-extra-card{display:flex;flex-direction:column;gap:11px;background:linear-gradient(145deg,#232329,#111116);border:1px solid #ffffff35;border-top:5px solid #e0001a;padding:clamp(18px,2.6vw,28px);border-radius:10px}
+.presentes-extra-card h3{font:400 clamp(24px,2.2vw,32px)/1.1 Anton,Impact,sans-serif;margin:0}
+.presentes-extra-card p{color:#dedee3;margin:0 0 7px;font-size:15px}
+.presentes-extra-card label{font-size:14px;font-weight:700}
+.presentes-extra-card input,.presentes-extra-card select{min-height:48px;width:100%;padding:10px 12px;background:#fff;color:#16161a;border:1px solid #b7b7bf;border-radius:6px;font:500 15px Barlow,system-ui,sans-serif}
+.presentes-extra-card button{margin-top:auto;min-height:48px;font-size:16px}
+.presentes-extra-card button:disabled{opacity:.5;cursor:not-allowed}
+.presentes-bi-promessas{border-top:1px solid #ffffff3a;margin:24px 0 4px;padding-top:20px}
+.presentes-bi-promessas h4{font:400 24px Anton,Impact,sans-serif;margin:0 0 12px}
+.presentes-bi-promessas .presentes-bi-kpis{grid-template-columns:repeat(3,minmax(0,1fr))}
+@media(max-width:900px){.presentes-opcoes-abertas{grid-template-columns:1fr}.presentes-bi-promessas .presentes-bi-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:440px){.presentes-bi-promessas .presentes-bi-kpis{grid-template-columns:1fr}}
