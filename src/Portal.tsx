@@ -153,7 +153,7 @@ export default function Portal(){
    setChecked(data);setCode('');await refresh()
   }catch(error){setNotice(error instanceof Error?error.message:'Erro ao validar ingresso')}finally{setBusy(false)}
  }
- const normalizar=(nome:string)=>nome.normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').toLowerCase().replace(/\\s+/g,' ').trim()
+ const normalizar=(nome:string)=>nome.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/\s+/g,' ').trim()
  const registradas=profile?.convidadas||[]
  const previstas=profile?.previstas||[]
  const contarNome=(nome:string,lista:{nome:string}[])=>lista.filter(x=>normalizar(x.nome)===normalizar(nome)).length
