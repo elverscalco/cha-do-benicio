@@ -3,6 +3,7 @@ import { db, respond } from './_db.js';
 import { allowRequest } from './_rate.js';
 export default async function handler(req, res) {
   if (req.method !== 'POST') return respond(res, 405, { error: 'Método não permitido' });
+  if (Date.now() >= Date.parse('2027-01-29T00:00:00-03:00')) return respond(res, 410, {error:'Prazo de confirmação encerrado.'});
   const { nome, vai, recado, pessoas, site } = req.body || {};
   if (site) return respond(res, 200, { ok: true });
   const n = typeof nome === 'string' ? nome.trim().replace(/\s+/g, ' ') : '';
