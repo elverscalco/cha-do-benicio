@@ -376,3 +376,27 @@ button.spfc-ui-button--sm{min-height:36px;padding:7px 12px;font-size:14px}
 .voucher-pix>strong{font-size:clamp(20px,2vw,26px);letter-spacing:.04em;overflow-wrap:anywhere}
 .voucher-pix>button{margin-top:2px}
 .voucher-pix>small{font-size:12px;color:#d4d4da;line-height:1.4}
+
+/* Gestão: relação nominal de convites, respostas e presentes */
+.portal-convidadas{margin:26px 0 32px;padding:clamp(16px,3vw,26px);background:#1a1a20;border:1px solid #ffffff3b;border-radius:12px}
+.portal-convidadas-head{display:flex;align-items:start;justify-content:space-between;flex-wrap:wrap;gap:14px}
+.portal-convidadas-head h2{font:400 clamp(25px,3vw,34px)/1.1 Anton,Impact,sans-serif;margin:0 0 8px}
+.portal-convidadas-head p{color:#ddd;margin:0 0 12px}
+.portal-convidadas-numeros{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:17px 0}
+.portal-convidadas-numeros>div{border-top:4px solid #e0001a;padding:14px;background:#27272e;display:grid;gap:4px}
+.portal-convidadas-numeros strong{font:400 36px Anton,Impact,sans-serif}
+.portal-convidadas-numeros span{font-size:13px;color:#ddd}
+.portal-convidadas-filtros{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:19px 0}
+.portal-convidadas-filtros label{font-size:13px;font-weight:700}
+.portal-convidadas-filtros input,.portal-convidadas-filtros select{background:#fff;color:#111;border:1px solid #bbb;padding:10px;border-radius:6px;min-height:44px;max-width:100%}
+.portal-convidadas-filtros input{flex:1 1 200px}
+.portal-convidadas-tabela{max-height:550px;overflow:auto;border:1px solid #ffffff32;border-radius:8px}
+.portal-convidadas-tabela table{border-collapse:collapse;width:100%;min-width:530px;text-align:left}
+.portal-convidadas-tabela th{position:sticky;top:0;background:#303038;padding:12px 14px;z-index:1;font-size:13px}
+.portal-convidadas-tabela td{padding:13px 14px;border-bottom:1px solid #ffffff20;vertical-align:top;font-size:14px}
+.portal-convidadas-tabela td small{display:block;color:#aaa;font-size:11px}
+.status-convidada{display:inline-block;padding:5px 9px;border-radius:5px;font-size:12px;font-weight:700;white-space:nowrap}
+.status-confirmada{background:#1e523b;color:#dcffeb}
+.status-recusada{background:#632a32;color:#ffe1e2}
+.status-pendente{background:#49444a;color:#fff}
+@media(max-width:580px){.portal-convidadas-numeros{gap:6px}.portal-convidadas-numeros>div{padding:10px}.portal-convidadas-numeros strong{font-size:27px}.portal-convidadas-numeros span{font-size:11px}}
