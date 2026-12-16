@@ -18,7 +18,7 @@ export default async function handler(req,res) {
   const tokenHash=createHash('sha256').update(token).digest('hex');
   const tipo=String(req.body?.tipo||'lista');
   if(tipo==='sugestao'||tipo==='experiencia'||tipo==='valor'){
-   const titulo=String(req.body?.titulo||'').trim().replace(/\\s+/g,' ');
+   const titulo=String(req.body?.titulo||'').trim().replace(/\s+/g,' ');
    if(titulo.length<2||titulo.length>120) return respond(res,400,{error:'Descreva seu presente em até 120 caracteres'});
    if(tipo==='valor'&&!['Voucher carinho de R$ 50','Voucher presente de R$ 100','Voucher especial de R$ 150','Voucher torcida de R$ 200','Voucher livre: combinar com a família'].includes(titulo)) return respond(res,400,{error:'Escolha uma sugestão de voucher de valor'});
    const results=await sql`SELECT * FROM registrar_presente_promessa(${tokenHash},${tipo},${titulo})`;
