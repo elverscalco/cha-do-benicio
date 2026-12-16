@@ -13,10 +13,16 @@ export default async function handler(req,res) {
   if(req.method==='GET') {
    const items=await sql`SELECT id,nome,categoria,tamanho,descricao,quantidade,reservados,ativo,ordem, (quantidade-reservados)::int AS disponiveis FROM presentes ORDER BY categoria DESC,ordem,nome`;
    const reservas=await sql`SELECT r.presente_id,r.reservado_em,c.nome AS convidada FROM presentes_reservas r JOIN convidadas c ON c.id=r.convidada_id ORDER BY r.reservado_em DESC`;
-   const promessas=await sql`SELECT p.id,p.tipo,p.titulo,p.criado_em,c.nome AS convidada FROM presentes_promessas p JOIN convidadas c ON c.id=p.convidada_id ORDER BY p.criado_em DESC`;
+   const promessas=await sql`SELECT p.id,p.tipo,p.titulo,p.criado_em,p.valor_recebido,p.recebido_em,c.nome AS convidada FROM presentes_promessas p JOIN convidadas c ON c.id=p.convidada_id ORDER BY p.criado_em DESC`;
    return respond(res,200,{items,reservas,promessas});
   }
   const body=req.body||{};
+  if(req.method==='PATCH' && body.acao==='recebimento'){
+   const id=String(body.id||''); const valor=body.valor===null?null:Number(body.valor);
+   if(!/^[0-9a-f-]{36}$/i.test(id)|| (valor!==null&&(!Number.isFinite(valor)||valor<=0||valor>99999999)))return respond(res,400,{error:'Valor inválido'});
+   const rows=await sql`UPDATE presentes_promessas SET valor_recebido=${valor},recebido_em=CASE WHEN ${valor}::numeric IS NULL THEN NULL ELSE now() END WHERE id=${id}::uuid AND tipo='valor' RETURNING id`;
+   return respond(res,rows.length?200:404,{ok:!!rows.length});
+  }
   if(req.method==='DELETE') {
    const id=String(body.id||'');
    if(!/^[0-9a-f-]{36}$/i.test(id)) return respond(res,400,{error:'Identificador inválido'});
