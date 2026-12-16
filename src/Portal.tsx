@@ -9,7 +9,7 @@ type Prevista={id:number;nome:string}
 type Profile = {admin:{nome:string;papel:string};stats:Stats;convidadas:Convidada[];previstas:Prevista[]}
 type Presente={id:string;nome:string;categoria:'item'|'fralda';tamanho:string|null;descricao:string|null;quantidade:number;reservados:number;disponiveis:number;ativo:boolean}
 type Reserva={presente_id:string;convidada:string;reservado_em:string}
-type Promessa={id:string;tipo:'sugestao'|'experiencia'|'valor';titulo:string;convidada:string;criado_em:string;valor_recebido?:number|string|null;recebido_em?:string|null}
+type Promessa={id:string;tipo:'sugestao'|'experiencia'|'valor';titulo:string;convidada:string;criado_em:string;valor_prometido?:number|string|null;valor_recebido?:number|string|null;recebido_em?:string|null}
 type CheckResult = {status:'validado'|'utilizado'|'invalido'; nome?:string;checkedInAt?:string}
 const authUrl = import.meta.env.VITE_NEON_AUTH_URL
 const authClient = authUrl ? createAuthClient(authUrl) : null
@@ -63,7 +63,7 @@ export default function Portal(){
  const [statusVoucher,setStatusVoucher]=useState('todos')
  const [valoresVoucher,setValoresVoucher]=useState<Record<string,string>>({})
  const financeiros=promessas.filter(p=>p.tipo==='valor')
- const previsto=(p:Promessa)=>Number(p.titulo.match(/R\$\s*(\d+)/)?.[1]||0)
+ const previsto=(p:Promessa)=>Number(p.valor_prometido??0)
  const recebido=(p:Promessa)=>Number(p.valor_recebido||0)
  const totalPrevisto=financeiros.reduce((s,p)=>s+previsto(p),0)
  const totalRecebido=financeiros.reduce((s,p)=>s+recebido(p),0)
@@ -90,7 +90,7 @@ export default function Portal(){
   if(r.ok){const data=await r.json();setPresentes(data.items||[]);setReservas(data.reservas||[]);setPromessas(data.promessas||[])}
   else setNotice('Não foi possível carregar a lista de presentes.')
  },[])
- useEffect(()=>{if(profile)void loadGifts()},[profile?.admin.nome,loadGifts])
+ useEffect(()=>{if(!profile)return;void loadGifts();const timer=window.setInterval(()=>void loadGifts(),10000);return()=>window.clearInterval(timer)},[profile?.admin.nome,loadGifts])
  async function saveGift(event:FormEvent<HTMLFormElement>){
   event.preventDefault();setBusy(true);setNotice('')
   try{
