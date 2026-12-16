@@ -4,7 +4,9 @@ import { Tabs, TabsList, TabsTrigger, TabsContent } from './components/ui/tabs'
 import { Button } from './components/ui/button'
 import { Card, CardContent } from './components/ui/card'
 type Stats = { total:number; confirmadas:number; recusadas:number; checkins:number }
-type Profile = {admin:{nome:string;papel:string};stats:Stats}
+type Convidada={id:string;nome:string;status:string;presente:string|null;tipo_presente:string|null;confirmada_em:string|null}
+type Prevista={id:number;nome:string}
+type Profile = {admin:{nome:string;papel:string};stats:Stats;convidadas:Convidada[];previstas:Prevista[]}
 type Presente={id:string;nome:string;categoria:'item'|'fralda';tamanho:string|null;descricao:string|null;quantidade:number;reservados:number;disponiveis:number;ativo:boolean}
 type Reserva={presente_id:string;convidada:string;reservado_em:string}
 type Promessa={id:string;tipo:'sugestao'|'experiencia'|'valor';titulo:string;convidada:string;criado_em:string}
@@ -12,13 +14,14 @@ type CheckResult = {status:'validado'|'utilizado'|'invalido'; nome?:string;check
 const authUrl = import.meta.env.VITE_NEON_AUTH_URL
 const authClient = authUrl ? createAuthClient(authUrl) : null
 
-// O SDK Neon Auth não expõe token() no tipo do cliente atual.
-// O endpoint JWT /token fornece a credencial curta para nossas APIs protegidas.
+// Neon Auth gerencia o JWT usado pelas APIs administrativas protegidas.
 async function getPortalToken(): Promise<string | null> {
  if (!authClient) return null
- const { data, error } = await authClient.$fetch<{ token: string }>('/token')
- if (error || !data?.token) return null
- return data.token
+ try {
+  const {data,error}=await authClient.token()
+  if(error||!data?.token)return null
+  return data.token
+ }catch{return null}
 }
 
 export default function Portal(){
@@ -31,6 +34,8 @@ export default function Portal(){
  const [busy,setBusy]=useState(false),[notice,setNotice]=useState('')
  const [code,setCode]=useState(''),[checked,setChecked]=useState<CheckResult|null>(null)
  const [aba,setAba]=useState<'resumo'|'presentes'>('resumo')
+ const [filtroConvidadas,setFiltroConvidadas]=useState('')
+ const [grupoConvidadas,setGrupoConvidadas]=useState<'confirmadas'|'recusadas'|'pendentes'|'todas'>('todas')
  const [presentes,setPresentes]=useState<Presente[]>([]),[reservas,setReservas]=useState<Reserva[]>([]),[promessas,setPromessas]=useState<Promessa[]>([])
  const [giftName,setGiftName]=useState(''),[giftType,setGiftType]=useState<'item'|'fralda'>('item'),[giftSize,setGiftSize]=useState('M'),[giftDescription,setGiftDescription]=useState(''),[giftQty,setGiftQty]=useState(1)
  const [editingGift,setEditingGift]=useState<string|null>(null)
@@ -48,9 +53,9 @@ export default function Portal(){
    const token = await getPortalToken()
    if(!token){setProfile(null);return}
    const response=await fetch('/api/portal-me',{headers:{Authorization:'Bearer '+token},cache:'no-store'})
-   if(!response.ok){setProfile(null);if(response.status===403)setNotice('Esta conta não está autorizada como administradora do evento.');return}
+   if(!response.ok){setProfile(null);setNotice(response.status===403?'Sua conta está autenticada, mas precisa de autorização ou verificação do e-mail.':`Não foi possível abrir o painel (código ${response.status}).`);return}
    setProfile(await response.json());setNotice('')
-  }catch{setNotice('Não foi possível carregar os dados da gestão.')}
+  }catch{setProfile(null);setNotice('Falha de conexão com a gestão. Verifique a conexão e tente novamente.')}
  },[])
  useEffect(()=>{void refresh()},[refresh])
  const loadGifts=useCallback(async()=>{
@@ -148,6 +153,19 @@ export default function Portal(){
    setChecked(data);setCode('');await refresh()
   }catch(error){setNotice(error instanceof Error?error.message:'Erro ao validar ingresso')}finally{setBusy(false)}
  }
+ const normalizar=(nome:string)=>nome.normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').toLowerCase().replace(/\\s+/g,' ').trim()
+ const registradas=profile?.convidadas||[]
+ const previstas=profile?.previstas||[]
+ const contarNome=(nome:string,lista:{nome:string}[])=>lista.filter(x=>normalizar(x.nome)===normalizar(nome)).length
+ const idsCorrespondentes=new Set(registradas.filter(x=>contarNome(x.nome,registradas)===1&&contarNome(x.nome,previstas)===1).map(x=>normalizar(x.nome)))
+ const pendentesPrevistas=previstas.filter(x=>!idsCorrespondentes.has(normalizar(x.nome)))
+ const confirmadas=registradas.filter(x=>x.status==='confirmada')
+ const recusadas=registradas.filter(x=>x.status==='recusada')
+ const pendentesRegistradas=registradas.filter(x=>x.status==='pendente')
+ const convidadasExibidas=[
+  ...registradas.map(x=>({...x,id:'r-'+x.id,origem:'resposta' as const})),
+  ...pendentesPrevistas.map(x=>({...x,id:'p-'+x.id,status:'pendente',presente:null,tipo_presente:null,confirmada_em:null,origem:'prevista' as const}))
+ ].filter(x=>(grupoConvidadas==='todas'||(grupoConvidadas==='confirmadas'&&x.status==='confirmada')||(grupoConvidadas==='recusadas'&&x.status==='recusada')||(grupoConvidadas==='pendentes'&&x.status==='pendente'))&&normalizar(x.nome).includes(normalizar(filtroConvidadas)))
  return <main className="portal-adm band">
   <div className="miolo">
    <p className="pre">ÁREA RESTRITA</p>
@@ -211,6 +229,29 @@ export default function Portal(){
      <Card><CardContent><strong>{profile.stats.recusadas}</strong><span>Não poderão comparecer</span></CardContent></Card>
      <Card><CardContent><strong>{profile.stats.checkins}</strong><span>Entradas</span></CardContent></Card>
     </div>
+    <section className="portal-convidadas" aria-labelledby="titulo-convidadas">
+     <div className="portal-convidadas-head"><div><h2 id="titulo-convidadas">Lista de convidadas e presentes</h2><p>Consulte os nomes, as respostas e o que cada pessoa escolheu presentear.</p></div><Button variant="outline" type="button" onClick={()=>void refresh()}>Atualizar lista</Button></div>
+     <div className="portal-convidadas-numeros">
+      <div><strong>{confirmadas.length}</strong><span>Confirmadas</span></div>
+      <div><strong>{recusadas.length}</strong><span>Não comparecerão</span></div>
+      <div><strong>{pendentesPrevistas.length+pendentesRegistradas.length}</strong><span>Sem resposta identificada</span></div>
+     </div>
+     <p className="nota">A lista inicial contém {previstas.length} nomes. As respostas são associadas aos nomes previstos somente quando há correspondência exata e única, desconsiderando maiúsculas e acentos. Abreviações ou nomes repetidos precisam de conferência manual.</p>
+     <div className="portal-convidadas-filtros">
+      <label htmlFor="busca-convidada">Buscar convidada</label>
+      <input id="busca-convidada" value={filtroConvidadas} onChange={e=>setFiltroConvidadas(e.target.value)} placeholder="Digite um nome"/>
+      <label htmlFor="status-convidada">Mostrar</label>
+      <select id="status-convidada" value={grupoConvidadas} onChange={e=>setGrupoConvidadas(e.target.value as typeof grupoConvidadas)}>
+       <option value="todas">Todas</option><option value="confirmadas">Confirmadas</option><option value="recusadas">Não comparecerão</option><option value="pendentes">Sem resposta</option>
+      </select>
+     </div>
+     <div className="portal-convidadas-tabela" role="region" aria-label="Relação de convidadas" tabIndex={0}>
+      <table><thead><tr><th scope="col">Convidada</th><th scope="col">Situação</th><th scope="col">Presente ou voucher</th></tr></thead>
+       <tbody>{convidadasExibidas.map(x=><tr key={x.id}><td>{x.nome}{x.origem==='prevista'&&<small>Lista inicial</small>}</td><td><span className={'status-convidada status-'+x.status}>{x.status==='confirmada'?'Confirmada':x.status==='recusada'?'Não comparecerá':'Sem resposta'}</span></td><td>{x.presente||'Nenhum registrado'}</td></tr>)}</tbody>
+      </table>
+      {convidadasExibidas.length===0&&<p>Nenhuma convidada corresponde à busca.</p>}
+     </div>
+    </section>
     <section className="portal-login">
      <h2>Credenciamento</h2>
      <p>Um ingresso permite apenas uma entrada. Na próxima etapa, adicionaremos o leitor pela câmera ao portal.</p>
