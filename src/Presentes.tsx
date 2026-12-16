@@ -77,18 +77,18 @@ export default function Presentes() {
     <div className="presentes-extra-card">
      <span className="presente-tipo">VOUCHERS DE EXPERIÊNCIA E VALOR</span>
      <h3>Um carinho para o futuro craque</h3>
-     <h4>Vale experiência</h4>
+     <div style={{display:"flex",flexDirection:"column",gap:8}}><h4>Vale experiência (opcional)</h4>
      
      <p>Escolha uma promessa divertida para o Benício. Este voucher é simbólico e não exige pagamento.</p>
      <label htmlFor="experiencia-opcao">Escolha sua aventura</label>
-     <select id="experiencia-opcao" value={experienceChoice} onChange={e=>setExperienceChoice(e.target.value)}><option value="">Selecione uma experiência</option>{experiencias.map(t=><option key={t}>{t}</option>)}</select>
-     <Button disabled={busy!==null||!experienceChoice} onClick={()=>void prometer('experiencia',experienceChoice)}>Prometer essa experiência</Button>
-     <h4>Voucher de valor</h4>
+     <select id="experiencia-opcao" value={experienceChoice} onChange={e=>setExperienceChoice(e.target.value)}><option value="">Selecione uma experiência</option>{experiencias.map(t=><option key={t} value={t}>{t}</option>)}</select>
+     <Button type="button" disabled={busy!==null||!experienceChoice} onClick={()=>void prometer('experiencia',experienceChoice)}>Prometer essa experiência</Button>
+     </div><div style={{display:"flex",flexDirection:"column",gap:8,marginTop:20}}><h4>Voucher de valor (independente da experiência)</h4>
      <p>Se quiser, você pode presentear o Benício via Pix. Escolha um valor sugerido e faça a transferência diretamente no aplicativo do seu banco. O registro do voucher não confirma o pagamento.</p>
      <label htmlFor="valor-opcao">Valor que gostaria de oferecer</label>
-     <select id="valor-opcao" value={voucherChoice} onChange={e=>setVoucherChoice(e.target.value)}><option value="">Escolha um voucher</option>{valores.map(v=><option key={v}>{v}</option>)}</select>
+     <select id="valor-opcao" value={voucherChoice} onChange={e=>setVoucherChoice(e.target.value)}><option value="">Escolha um voucher</option>{valores.map(v=><option key={v} value={v}>{v}</option>)}</select>
      <div className="voucher-pix"><span>Chave Pix CPF</span><strong>{chavePix}</strong><Button variant="outline" type="button" onClick={()=>{void navigator.clipboard.writeText(chavePix).then(()=>setPixCopied(true)).catch(()=>setNotice('Copie manualmente a chave Pix exibida.'))}}>{pixCopied?'Chave copiada!':'Copiar chave Pix'}</Button><small>Antes de transferir, confira o nome do destinatário no aplicativo do banco. O pagamento não é processado nem verificado pelo convite.</small></div>
-     <Button disabled={busy!==null||!voucherChoice} onClick={()=>void prometer('valor',voucherChoice)}>Registrar intenção de presentear</Button>
+     <Button type="button" disabled={busy!==null||!voucherChoice} onClick={()=>void prometer('valor',voucherChoice)}>Registrar voucher financeiro</Button></div>
     </div>
    </div>
   </div>
