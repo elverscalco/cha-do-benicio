@@ -40,7 +40,6 @@ export default function Portal(){
  const totalEscolhas=totalReservadas+promessas.length
  const totalDisponiveis=Math.max(0,totalUnidades-totalReservadas)
  const percentualReservado=totalUnidades?Math.round(totalReservadas/totalUnidades*100):0
- const presentesEscolhidos=giftsActivos.filter(p=>p.reservados>0).length
  const ultimasEscolhas=[...reservas].filter(r=>giftsActivos.some(p=>p.id===r.presente_id)).sort((a,b)=>new Date(b.reservado_em).getTime()-new Date(a.reservado_em).getTime()).slice(0,6)
 
  const refresh=useCallback(async()=>{
