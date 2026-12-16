@@ -69,10 +69,6 @@ export default function Portal(){
   const linhas=[['Convidada','Voucher','Valor registrado'],...financeiros.map(p=>[p.convidada,p.titulo,previsto(p)])]
   const url=URL.createObjectURL(new Blob(['\uFEFF'+linhas.map(l=>l.map(cel).join(';')).join('\n')],{type:'text/csv;charset=utf-8'}));const a=document.createElement('a');a.href=url;a.download='vouchers-benicio.csv';a.click();URL.revokeObjectURL(url)
  }
- const loadGifts=useCallback").replace(/"/g,'""')+'"'
-  const linhas=[['Convidada','Voucher','Valor prometido','Valor recebido','Recebido em'],...financeiros.map(p=>[p.convidada,p.titulo,previsto(p),recebido(p),p.recebido_em||''])]
-  const url=URL.createObjectURL(new Blob(['\uFEFF'+linhas.map(l=>l.map(cel).join(';')).join('\n')],{type:'text/csv;charset=utf-8'}));const a=document.createElement('a');a.href=url;a.download='vouchers-benicio.csv';a.click();URL.revokeObjectURL(url)
- }
  const loadGifts=useCallback(async()=>{
   const token=await getPortalToken();if(!token)return
   const r=await fetch('/api/portal-presentes',{headers:{Authorization:'Bearer '+token},cache:'no-store'})
