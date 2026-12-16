@@ -33,6 +33,14 @@ export default function Portal(){
  const [presentes,setPresentes]=useState<Presente[]>([]),[reservas,setReservas]=useState<Reserva[]>([])
  const [giftName,setGiftName]=useState(''),[giftType,setGiftType]=useState<'item'|'fralda'>('item'),[giftSize,setGiftSize]=useState('M'),[giftDescription,setGiftDescription]=useState(''),[giftQty,setGiftQty]=useState(1)
  const [editingGift,setEditingGift]=useState<string|null>(null)
+ const giftsActivos=presentes.filter(p=>p.ativo)
+ const totalUnidades=giftsActivos.reduce((sum,p)=>sum+p.quantidade,0)
+ const totalReservadas=giftsActivos.reduce((sum,p)=>sum+p.reservados,0)
+ const totalDisponiveis=Math.max(0,totalUnidades-totalReservadas)
+ const percentualReservado=totalUnidades?Math.round(totalReservadas/totalUnidades*100):0
+ const presentesEscolhidos=giftsActivos.filter(p=>p.reservados>0).length
+ const ultimasEscolhas=[...reservas].filter(r=>giftsActivos.some(p=>p.id===r.presente_id)).sort((a,b)=>new Date(b.reservado_em).getTime()-new Date(a.reservado_em).getTime()).slice(0,6)
+
  const refresh=useCallback(async()=>{
   if(!authClient)return
   try{
@@ -220,6 +228,23 @@ export default function Portal(){
      <TabsContent value="presentes"><section className="portal-gifts">
      <h2>Presentes do Benício</h2>
      <p>Cadastrem os presentes desejados. A disponibilidade será atualizada automaticamente após cada escolha. Para fraldas, definam quantas unidades desejam por tamanho.</p>
+     <section className="presentes-bi" aria-labelledby="presentes-bi-titulo">
+      <div className="presentes-bi-head"><div><p className="pre">PAINEL DE PRESENTES</p><h3 id="presentes-bi-titulo">Como está a nossa lista?</h3><p>Dados de reservas confirmadas, atualizados a cada consulta. Reserva não significa compra concluída.</p></div><Button variant="outline" type="button" disabled={busy} onClick={()=>void loadGifts()}>Atualizar indicadores</Button></div>
+      <div className="presentes-bi-kpis">
+       <div><span>Unidades da lista</span><strong>{totalUnidades}</strong></div>
+       <div><span>Já reservadas</span><strong>{totalReservadas}</strong></div>
+       <div><span>Ainda disponíveis</span><strong>{totalDisponiveis}</strong></div>
+       <div><span>Tipos escolhidos</span><strong>{presentesEscolhidos}<small>/{giftsActivos.length}</small></strong></div>
+      </div>
+      <div className="presentes-bi-progress">
+       <div className="presentes-bi-progress-label"><strong>Andamento das reservas</strong><span>{percentualReservado}%</span></div>
+       <div className="presentes-bi-meter" role="progressbar" aria-valuenow={percentualReservado} aria-valuemin={0} aria-valuemax={100} aria-label="Percentual de unidades reservadas"><span style={{width:percentualReservado+'%'}}/></div>
+      </div>
+      <div className="presentes-bi-columns">
+       <div><h4>Reservas por presente</h4>{giftsActivos.length===0?<p>Não há itens ativos.</p>:giftsActivos.map(p=><div className="presentes-bi-item" key={p.id}><div><strong>{p.nome}</strong><span>{p.reservados} de {p.quantidade} reservado(s)</span></div><div className="presentes-bi-meter" role="progressbar" aria-label={'Reservas de '+p.nome} aria-valuemin={0} aria-valuemax={p.quantidade} aria-valuenow={p.reservados}><span style={{width:(p.quantidade?p.reservados/p.quantidade*100:0)+'%'}}/></div></div>)}</div>
+       <div><h4>Últimas escolhas</h4>{ultimasEscolhas.length===0?<p>Nenhuma escolha registrada ainda.</p>:<ul className="presentes-bi-activity">{ultimasEscolhas.map((r,i)=><li key={r.presente_id+'-'+r.reservado_em+'-'+i}><strong>{r.convidada}</strong><span>{presentes.find(p=>p.id===r.presente_id)?.nome||'Presente'}</span><small>{new Date(r.reservado_em).toLocaleString('pt-BR',{dateStyle:'short',timeStyle:'short'})}</small></li>)}</ul>}</div>
+      </div>
+     </section>
      <form className="portal-gift-form" onSubmit={saveGift}>
       <label htmlFor="g-cat">Categoria</label>
       <select id="g-cat" value={giftType} onChange={e=>setGiftType(e.target.value as 'item'|'fralda')}><option value="item">Presente individual</option><option value="fralda">Fralda Pampers Premium Care</option></select>
