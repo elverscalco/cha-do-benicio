@@ -2,20 +2,25 @@ import { useState, type FormEvent } from 'react'
 import { siteOficial } from './config'
 import Confete from './Confete'
 import Voucher from './Voucher'
+import { listarIngressos, salvarIngresso, selecionarIngresso, ingressoSelecionado } from './ingressosLocais'
 
 type Estado = 'livre' | 'enviando' | 'ok' | 'erro'
-const CHAVE_LOCAL = 'cha-benicio-confirmado-v2'
-
-function jaConfirmou() {
-  try { return localStorage.getItem(CHAVE_LOCAL) } catch { return null }
-}
 
 export default function Confirmacao() {
   const [vai, setVai] = useState(true)
-  const [estado, setEstado] = useState<Estado>(jaConfirmou() ? 'ok' : 'livre')
-  const [quem, setQuem] = useState(() => { try { return JSON.parse(jaConfirmou() || '{}').nome || '' } catch { return '' } })
-  const [voucher, setVoucher] = useState<string | null>(() => { try { return JSON.parse(jaConfirmou() || '{}').token || null } catch { return null } })
-  const [confirmada, setConfirmada] = useState(() => { try { return JSON.parse(jaConfirmou() || '{}').status !== 'recusada' } catch { return true } })
+  const [ingressos,setIngressos]=useState(listarIngressos)
+  const [atual,setAtual]=useState(()=>ingressoSelecionado()?.token||'')
+  const [estado,setEstado]=useState<Estado>(()=>ingressoSelecionado()?'ok':'livre')
+  const [quem,setQuem]=useState(()=>ingressoSelecionado()?.nome||'')
+  const [voucher,setVoucher]=useState<string|null>(()=>ingressoSelecionado()?.token||null)
+  const [confirmada,setConfirmada]=useState(true)
+  function mostrarIngresso(token:string){
+    const ticket=ingressos.find(x=>x.token===token&&x.status==='confirmada')
+    if(!ticket)return
+    selecionarIngresso(token);setAtual(token);setQuem(ticket.nome);setVoucher(token);setConfirmada(true);setEstado('ok')
+  }
+  function novaConfirmacao(){setVai(true);setEstado('livre')}
+
 
   async function enviar(e: FormEvent<HTMLFormElement>) {
     e.preventDefault()
@@ -33,7 +38,10 @@ export default function Confirmacao() {
       })
       const result = await r.json()
       if (!r.ok) throw new Error(result.error || String(r.status))
-      try { localStorage.setItem(CHAVE_LOCAL, JSON.stringify({ nome, token: result.token, status: result.status })) } catch { /* sem armazenamento local */ }
+      const novo={nome,token:result.token||null,status:result.status==='recusada'?'recusada' as const:'confirmada' as const}
+      salvarIngresso(novo)
+      setIngressos(listarIngressos())
+      setAtual(result.token||'')
       setQuem(nome)
       setVoucher(result.token)
       setConfirmada(vai)
@@ -67,7 +75,12 @@ export default function Confirmacao() {
         <p>A família do Benício já recebeu sua resposta. Que alegria ter você nessa história!</p>
         {confirmada && <a className="cta convite-proximo" href="#presentes">Agora, escolha um presente para o Benício</a>}
         {voucher && <Voucher nome={quem} token={voucher} />}
-        <button type="button" className="sec" onClick={() => setEstado('livre')}>
+        {ingressos.filter(x=>x.token&&x.status==='confirmada').length>1 && <div className="ingressos-familia">
+          <h3>Ingressos salvos neste celular</h3>
+          <p>Escolha o nome para mostrar o QR Code individual de cada convidada.</p>
+          <div className="ingressos-familia-lista">{ingressos.filter(x=>x.token&&x.status==='confirmada').map((x,i)=><button className={atual===x.token?'ingresso-pessoa ativo':'ingresso-pessoa'} type="button" key={(x.token||'')+i} onClick={()=>mostrarIngresso(x.token!)}>{x.nome}{atual===x.token?' ✓':''}</button>)}</div>
+        </div>}
+        <button type="button" className="sec" onClick={novaConfirmacao}>
           Confirmar a presença de outra pessoa
         </button>
       </div>
@@ -76,7 +89,7 @@ export default function Confirmacao() {
 
   return (
     <form className="form" onSubmit={enviar}>
-      <label htmlFor="nome">Seu nome</label>
+      <label htmlFor="nome">Nome da convidada</label>
       <input id="nome" name="nome" required minLength={2} maxLength={80} autoComplete="name" placeholder="Nome e sobrenome" />
 
       <fieldset>
@@ -91,7 +104,7 @@ export default function Confirmacao() {
         </div>
       </fieldset>
 
-      {vai && <p className="nota">Cada convidada terá um ingresso individual. Para convidar outra pessoa, faça uma nova confirmação em seu nome.</p>}
+      {vai && <p className="nota">Você pode confirmar sua mãe, avó ou outra convidada usando o mesmo celular. Informe um nome por vez. Cada pessoa receberá seu próprio QR Code, que ficará salvo neste aparelho.</p>}
 
       <label htmlFor="recado">Recado para a família (opcional)</label>
       <textarea id="recado" name="recado" maxLength={300} rows={3} />
@@ -101,6 +114,7 @@ export default function Confirmacao() {
       <button type="submit" disabled={estado === 'enviando'}>
         {estado === 'enviando' ? 'Chutando…' : 'Confirmar presença ⚽'}
       </button>
+      {ingressos.some(x=>x.token&&x.status==='confirmada') && <button type="button" className="sec" onClick={()=>mostrarIngresso(ingressoSelecionado()?.token||ingressos.find(x=>x.token)?.token||'')}>Ver ingressos já salvos</button>}
       {estado === 'erro' && (
         <p className="erro" role="alert">
           Não foi possível enviar daqui. Tente de novo ou confirme pelo site{' '}
