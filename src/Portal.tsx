@@ -9,7 +9,7 @@ type Prevista={id:number;nome:string}
 type Profile = {admin:{nome:string;papel:string};stats:Stats;convidadas:Convidada[];previstas:Prevista[]}
 type Presente={id:string;nome:string;categoria:'item'|'fralda';tamanho:string|null;descricao:string|null;quantidade:number;reservados:number;disponiveis:number;ativo:boolean}
 type Reserva={presente_id:string;convidada:string;reservado_em:string}
-type Promessa={id:string;tipo:'sugestao'|'experiencia'|'valor';titulo:string;convidada:string;criado_em:string}
+type Promessa={id:string;tipo:'sugestao'|'experiencia'|'valor';titulo:string;convidada:string;criado_em:string;valor_recebido?:number|string|null;recebido_em?:string|null}
 type CheckResult = {status:'validado'|'utilizado'|'invalido'; nome?:string;checkedInAt?:string}
 const authUrl = import.meta.env.VITE_NEON_AUTH_URL
 const authClient = authUrl ? createAuthClient(authUrl) : null
@@ -34,7 +34,7 @@ export default function Portal(){
  const [profile,setProfile]=useState<Profile|null>(null)
  const [busy,setBusy]=useState(false),[notice,setNotice]=useState('')
  const [code,setCode]=useState(''),[checked,setChecked]=useState<CheckResult|null>(null)
- const [aba,setAba]=useState<'resumo'|'presentes'>('resumo')
+ const [aba,setAba]=useState<'resumo'|'presentes'|'vouchers'>('resumo')
  const [filtroConvidadas,setFiltroConvidadas]=useState('')
  const [grupoConvidadas,setGrupoConvidadas]=useState<'confirmadas'|'recusadas'|'pendentes'|'todas'>('todas')
  const [presentes,setPresentes]=useState<Presente[]>([]),[reservas,setReservas]=useState<Reserva[]>([]),[promessas,setPromessas]=useState<Promessa[]>([])
@@ -59,6 +59,31 @@ export default function Portal(){
   }catch{setProfile(null);setNotice('Falha de conexão com a gestão. Verifique a conexão e tente novamente.')}
  },[])
  useEffect(()=>{void refresh()},[refresh])
+ const [filtroVoucher,setFiltroVoucher]=useState('')
+ const [statusVoucher,setStatusVoucher]=useState('todos')
+ const [valoresVoucher,setValoresVoucher]=useState<Record<string,string>>({})
+ const financeiros=promessas.filter(p=>p.tipo==='valor')
+ const previsto=(p:Promessa)=>Number(p.titulo.match(/R\$\s*(\d+)/)?.[1]||0)
+ const recebido=(p:Promessa)=>Number(p.valor_recebido||0)
+ const totalPrevisto=financeiros.reduce((s,p)=>s+previsto(p),0)
+ const totalRecebido=financeiros.reduce((s,p)=>s+recebido(p),0)
+ const pendente=financeiros.reduce((s,p)=>s+Math.max(0,previsto(p)-recebido(p)),0)
+ const moeda=(n:number)=>n.toLocaleString('pt-BR',{style:'currency',currency:'BRL'})
+ async function salvarRecebimento(p:Promessa,limpar=false){
+  const valor=limpar?null:Number((valoresVoucher[p.id]??String(previsto(p))).replace(',','.'))
+  if(valor!==null&&(!Number.isFinite(valor)||valor<=0)){setNotice('Informe um valor recebido válido.');return}
+  setBusy(true)
+  try{const token=await getPortalToken();if(!token)throw Error('Sessão expirada')
+   const r=await fetch('/api/portal-presentes',{method:'PATCH',headers:{'Content-Type':'application/json',Authorization:'Bearer '+token},body:JSON.stringify({acao:'recebimento',id:p.id,valor})})
+   if(!r.ok)throw Error('Não foi possível registrar o recebimento')
+   await loadGifts();setNotice('Recebimento atualizado.')
+  }catch(e){setNotice(e instanceof Error?e.message:'Falha de conexão')}finally{setBusy(false)}
+ }
+ function exportarVouchers(){
+  const cel=(s:unknown)=>'"'+String(s??'').replace(/^[=+@\-]/,"' const loadGifts=useCallback").replaceAll('"','""')+'"'
+  const linhas=[['Convidada','Voucher','Valor prometido','Valor recebido','Recebido em'],...financeiros.map(p=>[p.convidada,p.titulo,previsto(p),recebido(p),p.recebido_em||''])]
+  const url=URL.createObjectURL(new Blob(['\uFEFF'+linhas.map(l=>l.map(cel).join(';')).join('\n')],{type:'text/csv;charset=utf-8'}));const a=document.createElement('a');a.href=url;a.download='vouchers-benicio.csv';a.click();URL.revokeObjectURL(url)
+ }
  const loadGifts=useCallback(async()=>{
   const token=await getPortalToken();if(!token)return
   const r=await fetch('/api/portal-presentes',{headers:{Authorization:'Bearer '+token},cache:'no-store'})
@@ -218,10 +243,10 @@ export default function Portal(){
     <p className="nota">O acesso depende de convite autorizado pela família. Não há cadastro público.</p>
    </section>:<section>
     <div className="portal-top"><h2>Olá, {profile.admin.nome}</h2><button className="sec" type="button" onClick={logout}>Sair</button></div>
-    <Tabs value={aba} onValueChange={v=>setAba(v as 'resumo'|'presentes')} className="spfc-dashboard-tabs">
+    <Tabs value={aba} onValueChange={v=>setAba(v as 'resumo'|'presentes'|'vouchers')} className="spfc-dashboard-tabs">
      <TabsList aria-label="Áreas da gestão">
       <TabsTrigger value="resumo">Resumo e entradas</TabsTrigger>
-      <TabsTrigger value="presentes">Lista de presentes</TabsTrigger>
+      <TabsTrigger value="presentes">Lista de presentes</TabsTrigger><TabsTrigger value="vouchers">Vouchers e arrecadação</TabsTrigger>
      </TabsList>
      <TabsContent value="resumo">
     <div className="portal-stats">
@@ -307,6 +332,14 @@ export default function Portal(){
       <div className="portal-tabs"><Button variant="outline" type="button" onClick={()=>editGift(g)}>Editar</Button><Button variant="ghost" disabled={busy||!g.ativo} type="button" onClick={()=>void hideGift(g.id)}>Ocultar</Button></div>
       {reservas.filter(r=>r.presente_id===g.id).map((r,i)=><small key={i}>Reservado por: {r.convidada}</small>)}
      </article>)}</div>}
+    </section></TabsContent>
+    <TabsContent value="vouchers"><section className="portal-gifts">
+    <h2>Vouchers e arrecadação</h2><p>Somente valores confirmados pela família são considerados recebidos. Vouchers livres sem valor definido não entram no total prometido.</p>
+    <div className="presentes-bi-kpis"><div><span>Total recebido</span><strong>{moeda(totalRecebido)}</strong></div><div><span>Total prometido (definido)</span><strong>{moeda(totalPrevisto)}</strong></div><div><span>Pendente de recebimento</span><strong>{moeda(pendente)}</strong></div><div><span>Vouchers financeiros</span><strong>{financeiros.length}</strong></div><div><span>Experiências</span><strong>{promessas.filter(p=>p.tipo==='experiencia').length}</strong></div></div>
+    <Button variant="outline" onClick={()=>void loadGifts()}>Atualizar</Button> <Button variant="outline" onClick={exportarVouchers}>Exportar CSV para Excel</Button>
+    <h3>Controle de recebimentos</h3><label htmlFor="voucher-busca">Buscar convidada</label><input id="voucher-busca" value={filtroVoucher} onChange={e=>setFiltroVoucher(e.target.value)}/><label htmlFor="voucher-status">Situação</label><select id="voucher-status" value={statusVoucher} onChange={e=>setStatusVoucher(e.target.value)}><option value="todos">Todos</option><option value="pendente">Pendentes ou parciais</option><option value="recebido">Recebidos</option></select>
+    <div className="admin-gifts">{financeiros.filter(p=>p.convidada.toLowerCase().includes(filtroVoucher.toLowerCase())&&(statusVoucher==='todos'||(statusVoucher==='recebido'?(recebido(p)>0&&recebido(p)>=previsto(p)):(!recebido(p)||recebido(p)<previsto(p))))).map(p=><article className="presente-card" key={p.id}><h4>{p.convidada}</h4><p>{p.titulo}</p><p>Recebido: {moeda(recebido(p))}</p><label htmlFor={'valor-'+p.id}>Valor total recebido (R$)</label><input id={'valor-'+p.id} type="number" min="0.01" step="0.01" value={valoresVoucher[p.id]??String(recebido(p)||previsto(p)||'')} onChange={e=>setValoresVoucher(old=>({...old,[p.id]:e.target.value}))}/><Button disabled={busy} onClick={()=>void salvarRecebimento(p)}>Confirmar recebimento</Button>{p.recebido_em&&<Button variant="outline" disabled={busy} onClick={()=>void salvarRecebimento(p,true)}>Desfazer recebimento</Button>}</article>)}</div>
+    <h3>Experiências prometidas</h3><ul>{promessas.filter(p=>p.tipo==='experiencia').map(p=><li key={p.id}><strong>{p.convidada}</strong>: {p.titulo}</li>)}</ul>
     </section></TabsContent>
     </Tabs>
    </section>}
