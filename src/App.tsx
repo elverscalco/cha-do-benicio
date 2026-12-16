@@ -12,7 +12,7 @@ const titulo = 'BENÍCIO'.split('')
 const letreiro = ['Chá do Benício', 'Sábado · 06/03/2027', 'Apito inicial às 15h', 'O craque está chegando', 'Confirme sua presença']
 
 export default function App() {
-  if (window.location.hash === '#gestao' || window.location.hash === '#credenciamento' || new URLSearchParams(window.location.search).has('reset') || new URLSearchParams(window.location.search).has('token')) return <Portal />
+  if (window.location.pathname.replace(/\/$/, '') === '/gestao' || window.location.hash === '#gestao' || window.location.hash === '#credenciamento' || new URLSearchParams(window.location.search).has('reset') || new URLSearchParams(window.location.search).has('token')) return <Portal />
   return (
     <>
       <header className="capa">
@@ -69,7 +69,7 @@ export default function App() {
             <div className="convite-passos-grid">
               <div><span aria-hidden="true">01</span><h3>Confirme sua presença</h3><p>Seu nome entra na lista de convocados.</p></div>
               <div><span aria-hidden="true">02</span><h3>Receba seu ingresso</h3><p>Um QR Code individual para o grande dia.</p></div>
-              <div><span aria-hidden="true">03</span><h3>Escolha um presente</h3><p>Veja a lista e reserve um mimo para o nosso camisa 10.</p></div>
+              <div><span aria-hidden="true">03</span><h3>Escolha seus presentes</h3><p>Veja a lista e reserve um mimo para o nosso camisa 10.</p></div>
             </div>
           </div>
         </section>
