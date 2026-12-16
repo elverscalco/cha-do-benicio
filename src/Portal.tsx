@@ -80,7 +80,7 @@ export default function Portal(){
   }catch(e){setNotice(e instanceof Error?e.message:'Falha de conexão')}finally{setBusy(false)}
  }
  function exportarVouchers(){
-  const cel=(s:unknown)=>'"'+String(s??'').replace(/^[=+@\-]/,"' const loadGifts=useCallback").replaceAll('"','""')+'"'
+  const cel=(s:unknown)=>'"'+String(s??'').replace(/^[=+@\-]/,"' const loadGifts=useCallback").replace(/"/g,'""')+'"'
   const linhas=[['Convidada','Voucher','Valor prometido','Valor recebido','Recebido em'],...financeiros.map(p=>[p.convidada,p.titulo,previsto(p),recebido(p),p.recebido_em||''])]
   const url=URL.createObjectURL(new Blob(['\uFEFF'+linhas.map(l=>l.map(cel).join(';')).join('\n')],{type:'text/csv;charset=utf-8'}));const a=document.createElement('a');a.href=url;a.download='vouchers-benicio.csv';a.click();URL.revokeObjectURL(url)
  }
