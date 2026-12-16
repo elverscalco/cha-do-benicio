@@ -1,19 +1,21 @@
 import { useEffect, useState } from 'react'
 import { Card, CardContent } from './components/ui/card'
+import { listarIngressos, ingressoSelecionado, selecionarIngresso } from './ingressosLocais'
 import { Button } from './components/ui/button'
 import { AlertDialog, AlertDialogTrigger, AlertDialogContent, AlertDialogTitle, AlertDialogDescription, AlertDialogCancel, AlertDialogAction } from './components/ui/alert-dialog'
 type Presente={id:string;nome:string;categoria:'item'|'fralda';tamanho:string|null;descricao:string|null;quantidade:number;reservados:number;disponiveis:number}
-const STORAGE='cha-benicio-confirmado-v2'
+
 export default function Presentes() {
  const [items,setItems]=useState<Presente[]>([])
  const [busy,setBusy]=useState<string|null>(null)
  const [notice,setNotice]=useState('')
  const [chosen,setChosen]=useState('')
+ const [ingressos,setIngressos]=useState(()=>listarIngressos().filter(x=>x.status==='confirmada'&&x.token))
+ const [tokenSelecionado,setTokenSelecionado]=useState(()=>ingressoSelecionado()?.token||'')
  function refresh(){void fetch('/api/presentes',{cache:'no-store'}).then(r=>r.json()).then(d=>setItems(d.items||[])).catch(()=>setNotice('Não foi possível carregar os presentes.'))}
- useEffect(()=>{refresh()},[])
+ useEffect(()=>{refresh();const atualizar=()=>{setIngressos(listarIngressos().filter(x=>x.status==='confirmada'&&x.token));setTokenSelecionado(ingressoSelecionado()?.token||'');setChosen('')};window.addEventListener('benicio-ingressos-atualizados',atualizar);return()=>window.removeEventListener('benicio-ingressos-atualizados',atualizar)},[])
  async function reservar(id:string) {
-  let token=''
-  try{token=JSON.parse(localStorage.getItem(STORAGE)||'{}').token||''}catch{/* sem confirmação */}
+  const token=tokenSelecionado||ingressoSelecionado()?.token||''
   if(!token){setNotice('Confirme sua presença primeiro para escolher o presente.');document.getElementById('confirmar')?.scrollIntoView({behavior:'smooth'});return}
   setBusy(id);setNotice('')
   try {
@@ -32,6 +34,7 @@ export default function Presentes() {
  return <section className="presentes-escolha band" id="presentes">
   <div className="miolo"><p className="pre">LISTA DE PRESENTES</p><h2>Escolha seu presente para o Benício</h2>
    <p className="sub">Cada convidada pode escolher um presente. A reserva é registrada na hora, evitando presentes repetidos. Fraldas têm cotas separadas por tamanho.</p>
+   {ingressos.length>1 && <div className="presente-convidada"><label htmlFor="presente-convidada">Qual convidada vai escolher o presente?</label><select id="presente-convidada" value={tokenSelecionado} onChange={e=>{selecionarIngresso(e.target.value);setTokenSelecionado(e.target.value);setChosen('');setNotice('')}}>{ingressos.map((x,i)=><option key={(x.token||'')+i} value={x.token||''}>{x.nome}</option>)}</select><p className="nota">Cada escolha fica registrada no ingresso individual da convidada selecionada.</p></div>}
    {notice&&<p role="status" className="nota">{notice}</p>}
    {chosen&&<p className="nota">Sua escolha: <strong>{chosen}</strong></p>}
    <h3>Fraldas | Pampers Premium Care</h3>
