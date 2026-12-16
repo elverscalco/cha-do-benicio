@@ -7,6 +7,7 @@ type Stats = { total:number; confirmadas:number; recusadas:number; checkins:numb
 type Profile = {admin:{nome:string;papel:string};stats:Stats}
 type Presente={id:string;nome:string;categoria:'item'|'fralda';tamanho:string|null;descricao:string|null;quantidade:number;reservados:number;disponiveis:number;ativo:boolean}
 type Reserva={presente_id:string;convidada:string;reservado_em:string}
+type Promessa={id:string;tipo:'sugestao'|'experiencia'|'valor';titulo:string;convidada:string;criado_em:string}
 type CheckResult = {status:'validado'|'utilizado'|'invalido'; nome?:string;checkedInAt?:string}
 const authUrl = import.meta.env.VITE_NEON_AUTH_URL
 const authClient = authUrl ? createAuthClient(authUrl) : null
@@ -30,12 +31,13 @@ export default function Portal(){
  const [busy,setBusy]=useState(false),[notice,setNotice]=useState('')
  const [code,setCode]=useState(''),[checked,setChecked]=useState<CheckResult|null>(null)
  const [aba,setAba]=useState<'resumo'|'presentes'>('resumo')
- const [presentes,setPresentes]=useState<Presente[]>([]),[reservas,setReservas]=useState<Reserva[]>([])
+ const [presentes,setPresentes]=useState<Presente[]>([]),[reservas,setReservas]=useState<Reserva[]>([]),[promessas,setPromessas]=useState<Promessa[]>([])
  const [giftName,setGiftName]=useState(''),[giftType,setGiftType]=useState<'item'|'fralda'>('item'),[giftSize,setGiftSize]=useState('M'),[giftDescription,setGiftDescription]=useState(''),[giftQty,setGiftQty]=useState(1)
  const [editingGift,setEditingGift]=useState<string|null>(null)
  const giftsActivos=presentes.filter(p=>p.ativo)
  const totalUnidades=giftsActivos.reduce((sum,p)=>sum+p.quantidade,0)
  const totalReservadas=giftsActivos.reduce((sum,p)=>sum+p.reservados,0)
+ const totalEscolhas=totalReservadas+promessas.length
  const totalDisponiveis=Math.max(0,totalUnidades-totalReservadas)
  const percentualReservado=totalUnidades?Math.round(totalReservadas/totalUnidades*100):0
  const presentesEscolhidos=giftsActivos.filter(p=>p.reservados>0).length
@@ -55,7 +57,7 @@ export default function Portal(){
  const loadGifts=useCallback(async()=>{
   const token=await getPortalToken();if(!token)return
   const r=await fetch('/api/portal-presentes',{headers:{Authorization:'Bearer '+token},cache:'no-store'})
-  if(r.ok){const data=await r.json();setPresentes(data.items||[]);setReservas(data.reservas||[])}
+  if(r.ok){const data=await r.json();setPresentes(data.items||[]);setReservas(data.reservas||[]);setPromessas(data.promessas||[])}
   else setNotice('Não foi possível carregar a lista de presentes.')
  },[])
  useEffect(()=>{if(profile)void loadGifts()},[profile?.admin.nome,loadGifts])
@@ -229,17 +231,18 @@ export default function Portal(){
      <h2>Presentes do Benício</h2>
      <p>Cadastrem os presentes desejados. A disponibilidade será atualizada automaticamente após cada escolha. Para fraldas, definam quantas unidades desejam por tamanho.</p>
      <section className="presentes-bi" aria-labelledby="presentes-bi-titulo">
-      <div className="presentes-bi-head"><div><p className="pre">PAINEL DE PRESENTES</p><h3 id="presentes-bi-titulo">Como está a nossa lista?</h3><p>Dados de reservas confirmadas, atualizados a cada consulta. Reserva não significa compra concluída.</p></div><Button variant="outline" type="button" disabled={busy} onClick={()=>void loadGifts()}>Atualizar indicadores</Button></div>
+      <div className="presentes-bi-head"><div><p className="pre">PAINEL DE PRESENTES</p><h3 id="presentes-bi-titulo">Como está a nossa lista?</h3><p>Reservas da lista, presentes livres e vouchers registrados. Escolha registrada não significa compra ou pagamento concluído.</p></div><Button variant="outline" type="button" disabled={busy} onClick={()=>void loadGifts()}>Atualizar indicadores</Button></div>
       <div className="presentes-bi-kpis">
        <div><span>Unidades da lista</span><strong>{totalUnidades}</strong></div>
        <div><span>Já reservadas</span><strong>{totalReservadas}</strong></div>
        <div><span>Ainda disponíveis</span><strong>{totalDisponiveis}</strong></div>
-       <div><span>Tipos escolhidos</span><strong>{presentesEscolhidos}<small>/{giftsActivos.length}</small></strong></div>
+       <div><span>Escolhas registradas</span><strong>{totalEscolhas}</strong></div>
       </div>
       <div className="presentes-bi-progress">
        <div className="presentes-bi-progress-label"><strong>Andamento das reservas</strong><span>{percentualReservado}%</span></div>
        <div className="presentes-bi-meter" role="progressbar" aria-valuenow={percentualReservado} aria-valuemin={0} aria-valuemax={100} aria-label="Percentual de unidades reservadas"><span style={{width:percentualReservado+'%'}}/></div>
       </div>
+      <div className="presentes-bi-promessas"><h4>Presentes sugeridos e vouchers</h4><div className="presentes-bi-kpis"><div><span>Presentes livres</span><strong>{promessas.filter(p=>p.tipo==='sugestao').length}</strong></div><div><span>Experiências prometidas</span><strong>{promessas.filter(p=>p.tipo==='experiencia').length}</strong></div><div><span>Vouchers de valor</span><strong>{promessas.filter(p=>p.tipo==='valor').length}</strong></div></div>{promessas.length===0?<p className="nota">Nenhuma sugestão ou voucher registrado ainda.</p>:<ul className="presentes-bi-activity">{promessas.map(p=><li key={p.id}><strong>{p.convidada}</strong><span>{p.tipo==='sugestao'?'Presente: ':p.tipo==='valor'?'Valor: ':'Experiência: '}{p.titulo}</span><small>{new Date(p.criado_em).toLocaleDateString('pt-BR')}</small></li>)}</ul>}</div>
       <div className="presentes-bi-columns">
        <div><h4>Reservas por presente</h4>{giftsActivos.length===0?<p>Não há itens ativos.</p>:giftsActivos.map(p=><div className="presentes-bi-item" key={p.id}><div><strong>{p.nome}</strong><span>{p.reservados} de {p.quantidade} reservado(s)</span></div><div className="presentes-bi-meter" role="progressbar" aria-label={'Reservas de '+p.nome} aria-valuemin={0} aria-valuemax={p.quantidade} aria-valuenow={p.reservados}><span style={{width:(p.quantidade?p.reservados/p.quantidade*100:0)+'%'}}/></div></div>)}</div>
        <div><h4>Últimas escolhas</h4>{ultimasEscolhas.length===0?<p>Nenhuma escolha registrada ainda.</p>:<ul className="presentes-bi-activity">{ultimasEscolhas.map((r,i)=><li key={r.presente_id+'-'+r.reservado_em+'-'+i}><strong>{r.convidada}</strong><span>{presentes.find(p=>p.id===r.presente_id)?.nome||'Presente'}</span><small>{new Date(r.reservado_em).toLocaleString('pt-BR',{dateStyle:'short',timeStyle:'short'})}</small></li>)}</ul>}</div>
