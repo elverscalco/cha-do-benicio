@@ -348,3 +348,9 @@ button.spfc-ui-button--sm{min-height:36px;padding:7px 12px;font-size:14px}
 .presentes-bi-promessas .presentes-bi-kpis{grid-template-columns:repeat(3,minmax(0,1fr))}
 @media(max-width:900px){.presentes-opcoes-abertas{grid-template-columns:1fr}.presentes-bi-promessas .presentes-bi-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:440px){.presentes-bi-promessas .presentes-bi-kpis{grid-template-columns:1fr}}
+
+.voucher-pix{display:grid;gap:8px;border:1px solid #ffffff55;background:#0b0b0f;padding:15px;border-radius:8px}
+.voucher-pix>span{font-size:12px;text-transform:uppercase;letter-spacing:.12em;color:#dbdbe0;font-weight:700}
+.voucher-pix>strong{font-size:clamp(20px,2vw,26px);letter-spacing:.04em;overflow-wrap:anywhere}
+.voucher-pix>button{margin-top:2px}
+.voucher-pix>small{font-size:12px;color:#d4d4da;line-height:1.4}
