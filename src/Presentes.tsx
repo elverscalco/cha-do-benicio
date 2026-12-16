@@ -12,6 +12,8 @@ export default function Presentes() {
  const [chosen,setChosen]=useState('')
  const [customGift,setCustomGift]=useState('')
  const [voucherChoice,setVoucherChoice]=useState('')
+ const [pixCopied,setPixCopied]=useState(false)
+ const chavePix='06546314924'
  const [experienceChoice,setExperienceChoice]=useState('')
  const sugestoes=['Roupinha para o Benício','Brinquedo educativo','Livro infantil','Kit de higiene','Manta ou cobertor','Outro presente especial']
  const experiencias=['Vou levar o Benício ao Morumbi!','Uma tarde de futebol com o Benício','Primeiro chute a gol comigo','Um passeio especial com o Benício','Dia de brincar e dar muitas risadas','Uma história antes de dormir']
@@ -83,10 +85,11 @@ export default function Presentes() {
     <div className="presentes-extra-card">
      <span className="presente-tipo">VOUCHER DE VALOR</span>
      <h3>Um carinho para o futuro craque</h3>
-     <p>Escolha um valor simbólico para presentear o Benício. O site não realiza cobranças nem transfere dinheiro.</p>
+     <p>Se quiser, você pode presentear o Benício via Pix. Escolha um valor sugerido e faça a transferência diretamente no aplicativo do seu banco. O registro do voucher não confirma o pagamento.</p>
      <label htmlFor="valor-opcao">Valor que gostaria de oferecer</label>
      <select id="valor-opcao" value={voucherChoice} onChange={e=>setVoucherChoice(e.target.value)}><option value="">Escolha um voucher</option>{valores.map(v=><option key={v}>{v}</option>)}</select>
-     <Button disabled={busy!==null||!!chosen||!voucherChoice} onClick={()=>void prometer('valor',voucherChoice)}>Registrar voucher de valor</Button>
+     <div className="voucher-pix"><span>Chave Pix CPF</span><strong>{chavePix}</strong><Button variant="outline" type="button" onClick={()=>{void navigator.clipboard.writeText(chavePix).then(()=>setPixCopied(true)).catch(()=>setNotice('Copie manualmente a chave Pix exibida.'))}}>{pixCopied?'Chave copiada!':'Copiar chave Pix'}</Button><small>Antes de transferir, confira o nome do destinatário no aplicativo do banco. O pagamento não é processado nem verificado pelo convite.</small></div>
+     <Button disabled={busy!==null||!!chosen||!voucherChoice} onClick={()=>void prometer('valor',voucherChoice)}>Registrar intenção de presentear</Button>
     </div>
    </div>
   </div>
