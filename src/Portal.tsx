@@ -14,11 +14,12 @@ type CheckResult = {status:'validado'|'utilizado'|'invalido'; nome?:string;check
 const authUrl = import.meta.env.VITE_NEON_AUTH_URL
 const authClient = authUrl ? createAuthClient(authUrl) : null
 
-// Neon Auth gerencia o JWT usado pelas APIs administrativas protegidas.
+// A versão instalada do Neon Auth usa o endpoint JWT via $fetch.
+// Mantemos a autenticação exclusivamente no SDK, sem expor segredos ao navegador.
 async function getPortalToken(): Promise<string | null> {
  if (!authClient) return null
  try {
-  const {data,error}=await authClient.token()
+  const {data,error}=await authClient.$fetch<{token:string}>('/token')
   if(error||!data?.token)return null
   return data.token
  }catch{return null}
