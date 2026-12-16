@@ -9,7 +9,7 @@ export default function Presentes() {
  const [items,setItems]=useState<Presente[]>([])
  const [busy,setBusy]=useState<string|null>(null)
  const [notice,setNotice]=useState('')
- const [chosen,setChosen]=useState('')
+ const [chosen,setChosen]=useState<string[]>([])
  const [customGift,setCustomGift]=useState('')
  const [voucherChoice,setVoucherChoice]=useState('')
  const [pixCopied,setPixCopied]=useState(false)
@@ -21,7 +21,7 @@ export default function Presentes() {
  const [ingressos,setIngressos]=useState(()=>listarIngressos().filter(x=>x.status==='confirmada'&&x.token))
  const [tokenSelecionado,setTokenSelecionado]=useState(()=>ingressoSelecionado()?.token||'')
  function refresh(){void fetch('/api/presentes',{cache:'no-store'}).then(r=>r.json()).then(d=>setItems(d.items||[])).catch(()=>setNotice('Não foi possível carregar os presentes.'))}
- useEffect(()=>{refresh();const atualizar=()=>{setIngressos(listarIngressos().filter(x=>x.status==='confirmada'&&x.token));setTokenSelecionado(ingressoSelecionado()?.token||'');setChosen('')};window.addEventListener('benicio-ingressos-atualizados',atualizar);return()=>window.removeEventListener('benicio-ingressos-atualizados',atualizar)},[])
+ useEffect(()=>{refresh();const atualizar=()=>{setIngressos(listarIngressos().filter(x=>x.status==='confirmada'&&x.token));setTokenSelecionado(ingressoSelecionado()?.token||'');setChosen([])};window.addEventListener('benicio-ingressos-atualizados',atualizar);return()=>window.removeEventListener('benicio-ingressos-atualizados',atualizar)},[])
  async function prometer(tipo:'sugestao'|'experiencia'|'valor',titulo:string){
   const token=tokenSelecionado||ingressoSelecionado()?.token||''
   if(!token){setNotice('Confirme sua presença primeiro para registrar um presente.');document.getElementById('confirmar')?.scrollIntoView({behavior:'smooth'});return}
@@ -30,8 +30,8 @@ export default function Presentes() {
   try{
    const r=await fetch('/api/presentes',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({token,tipo,titulo:titulo.trim()})})
    const d=await r.json()
-   if(d.status==='reservado'){setChosen(d.nome||titulo);if(tipo==='sugestao')setCustomGift('');if(tipo==='experiencia')setExperienceChoice('');if(tipo==='valor')setVoucherChoice('');setNotice('Sua escolha foi registrada com carinho. Obrigada!')}
-   else if(d.status==='ja_reservado'){setChosen(d.nome||'Presente');setNotice('Esta escolha já foi registrada. Você pode escolher outra.')}
+   if(d.status==='reservado'){setChosen(old=>[...old,d.nome||titulo]);if(tipo==='sugestao')setCustomGift('');if(tipo==='experiencia')setExperienceChoice('');if(tipo==='valor')setVoucherChoice('');setNotice('Sua escolha foi registrada com carinho. Obrigada!')}
+   else if(d.status==='ja_reservado'){setNotice('Esta escolha já foi registrada. Você pode escolher outra.')}
    else if(d.status==='convite_invalido')setNotice('Confirme primeiro a presença para escolher.')
    else setNotice(d.error||'Não foi possível salvar a escolha.')
   }catch{setNotice('Falha de conexão. Tente novamente.')}finally{setBusy(null)}
@@ -43,8 +43,8 @@ export default function Presentes() {
   try {
    const response=await fetch('/api/presentes',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({token,presenteId:id})})
    const data=await response.json()
-   if(data.status==='reservado'){setChosen(data.nome||'Presente');setNotice('Presente reservado com sucesso. Obrigada pelo carinho!')}
-   else if(data.status==='ja_reservado'){setChosen(data.nome||'');setNotice('Você já reservou este item. Escolha outro.')}
+   if(data.status==='reservado'){setChosen(old=>[...old,data.nome||'Presente']);setNotice('Presente reservado com sucesso. Obrigada pelo carinho!')}
+   else if(data.status==='ja_reservado'){setNotice('Você já reservou este item. Escolha outro.')}
    else if(data.status==='esgotado'){setNotice('Esse presente acabou de ser reservado. Escolha outro disponível.')}
    else if(data.status==='convite_invalido'){setNotice('Seu ingresso não está válido para reservar. Confirme sua presença.')}
    else setNotice(data.error||'Não foi possível reservar.')
@@ -56,13 +56,13 @@ export default function Presentes() {
  return <section className="presentes-escolha band" id="presentes">
   <div className="miolo"><p className="pre">LISTA DE PRESENTES</p><h2>Escolha seu presente para o Benício</h2>
    <p className="sub">Cada convidada pode escolher vários presentes, experiências e vouchers. A reserva é registrada na hora, evitando presentes repetidos. Fraldas têm cotas separadas por tamanho.</p>
-   {ingressos.length>1 && <div className="presente-convidada"><label htmlFor="presente-convidada">Qual convidada vai escolher o presente?</label><select id="presente-convidada" value={tokenSelecionado} onChange={e=>{selecionarIngresso(e.target.value);setTokenSelecionado(e.target.value);setChosen('');setNotice('')}}>{ingressos.map((x,i)=><option key={(x.token||'')+i} value={x.token||''}>{x.nome}</option>)}</select><p className="nota">Cada escolha fica registrada no ingresso individual da convidada selecionada.</p></div>}
+   {ingressos.length>1 && <div className="presente-convidada"><label htmlFor="presente-convidada">Qual convidada vai escolher o presente?</label><select id="presente-convidada" value={tokenSelecionado} onChange={e=>{selecionarIngresso(e.target.value);setTokenSelecionado(e.target.value);setChosen([]);setNotice('')}}>{ingressos.map((x,i)=><option key={(x.token||'')+i} value={x.token||''}>{x.nome}</option>)}</select><p className="nota">Cada escolha fica registrada no ingresso individual da convidada selecionada.</p></div>}
    {notice&&<p role="status" className="nota">{notice}</p>}
-   {chosen&&<p className="nota">Última escolha: <strong>{chosen}</strong></p>}
+   {chosen.length>0&&<div className="nota"><strong>Presentes escolhidos nesta sessão:</strong><ul>{chosen.map((nome,i)=><li key={i}>{nome}</li>)}</ul></div>}
    {fraldas.length>0&&<h3>Fraldas | Pampers Premium Care</h3>}
    {fraldas.length===0?null:<div className="presentes-grid">{fraldas.map(p=><Card key={p.id} className="presente-card"><CardContent><span className="presente-tipo">Pampers Premium Care</span><h4>Tamanho {p.tamanho}</h4><p>{p.descricao||'Pacote de fraldas Pampers Premium Care'}</p><small>{p.disponiveis>0? p.disponiveis+' disponível(is)':'Esgotado'}</small><AlertDialog><AlertDialogTrigger asChild><Button disabled={p.disponiveis===0||busy!==null}>{p.disponiveis>0?'Escolher tamanho':'Esgotado'}</Button></AlertDialogTrigger><AlertDialogContent><AlertDialogTitle>Reservar Pampers Premium Care tamanho {p.tamanho}?</AlertDialogTitle><AlertDialogDescription>Você pode escolher outros presentes após esta reserva. Depois de confirmar, essa escolha ficará registrada para a família.</AlertDialogDescription><div className="spfc-dialog-actions"><AlertDialogCancel asChild><Button variant="outline">Voltar</Button></AlertDialogCancel><AlertDialogAction asChild><Button onClick={()=>void reservar(p.id)}>Confirmar reserva</Button></AlertDialogAction></div></AlertDialogContent></AlertDialog></CardContent></Card>)}</div>}
    <h3>Presentes sugeridos pela família</h3><p className="nota">Cada item pode ser reservado uma única vez. Após a reserva, ficará indisponível para as demais convidadas.</p>
-   {outros.length===0?<p className="nota">A família ainda está cadastrando os presentes.</p>:<div className="presentes-grid">{outros.map(p=><Card key={p.id} className="presente-card"><CardContent><span className="presente-tipo">Presente</span><h4>{p.nome}</h4><p>{p.descricao||'Um mimo para o Benício'}</p><small>{p.disponiveis>0?'Disponível':'Reservado'}</small><AlertDialog><AlertDialogTrigger asChild><Button disabled={p.disponiveis===0||busy!==null}>{p.disponiveis>0?'Quero presentear':'Indisponível'}</Button></AlertDialogTrigger><AlertDialogContent><AlertDialogTitle>Confirmar presente: {p.nome}?</AlertDialogTitle><AlertDialogDescription>Esta escolha será vinculada ao seu ingresso. O presente ficará indisponível para outras convidadas.</AlertDialogDescription><div className="spfc-dialog-actions"><AlertDialogCancel asChild><Button variant="outline">Voltar</Button></AlertDialogCancel><AlertDialogAction asChild><Button onClick={()=>void reservar(p.id)}>Confirmar reserva</Button></AlertDialogAction></div></AlertDialogContent></AlertDialog></CardContent></Card>)}</div>}
+   {outros.length===0?<p className="nota">A família ainda está cadastrando os presentes.</p>:<div className="presentes-grid">{outros.map(p=><Card key={p.id} className="presente-card"><CardContent><span className="presente-tipo">Presente</span><h4>{p.nome}{outros.filter(x=>x.nome===p.nome).length>1?' · Unidade '+(outros.filter(x=>x.nome===p.nome).findIndex(x=>x.id===p.id)+1):''}</h4><p>{p.descricao||'Um mimo para o Benício'}</p><small>{p.disponiveis>0?'Disponível':'Reservado'}</small><AlertDialog><AlertDialogTrigger asChild><Button disabled={p.disponiveis===0||busy!==null}>{p.disponiveis>0?'Quero presentear':'Indisponível'}</Button></AlertDialogTrigger><AlertDialogContent><AlertDialogTitle>Confirmar presente: {p.nome}?</AlertDialogTitle><AlertDialogDescription>Esta escolha será vinculada ao seu ingresso. O presente ficará indisponível para outras convidadas.</AlertDialogDescription><div className="spfc-dialog-actions"><AlertDialogCancel asChild><Button variant="outline">Voltar</Button></AlertDialogCancel><AlertDialogAction asChild><Button onClick={()=>void reservar(p.id)}>Confirmar reserva</Button></AlertDialogAction></div></AlertDialogContent></AlertDialog></CardContent></Card>)}</div>}
    <div className="presentes-opcoes-abertas">
     <div className="presentes-extra-card">
      <span className="presente-tipo">SUGIRA SEU PRESENTE</span>
