@@ -7,6 +7,7 @@ import { listarIngressos, salvarIngresso, selecionarIngresso, ingressoSelecionad
 type Estado = 'livre' | 'enviando' | 'ok' | 'erro'
 
 export default function Confirmacao() {
+  const [erro,setErro]=useState('')
   const [vai, setVai] = useState(true)
   const [ingressos,setIngressos]=useState(listarIngressos)
   const [atual,setAtual]=useState(()=>ingressoSelecionado()?.token||'')
@@ -46,7 +47,8 @@ export default function Confirmacao() {
       setVoucher(result.token)
       setConfirmada(vai)
       setEstado('ok')
-    } catch {
+    } catch (error) {
+      setErro(error instanceof Error ? error.message : 'Falha de conexão')
       setEstado('erro')
     }
   }
@@ -89,6 +91,7 @@ export default function Confirmacao() {
 
   return (
     <form className="form" onSubmit={enviar}>
+      <p className="nota">Confirme sua presença até 28 de janeiro de 2027.</p>
       <label htmlFor="nome">Nome da convidada</label>
       <input id="nome" name="nome" required minLength={2} maxLength={80} autoComplete="name" placeholder="Nome e sobrenome" />
 
@@ -117,7 +120,7 @@ export default function Confirmacao() {
       {ingressos.some(x=>x.token&&x.status==='confirmada') && <button type="button" className="sec" onClick={()=>mostrarIngresso(ingressoSelecionado()?.token||ingressos.find(x=>x.token)?.token||'')}>Ver ingressos já salvos</button>}
       {estado === 'erro' && (
         <p className="erro" role="alert">
-          Não foi possível enviar daqui. Tente de novo ou confirme pelo site{' '}
+          {erro || 'Não foi possível enviar.'} Acesse o site{' '}
           <a href={siteOficial}>{siteOficial.replace('https://', '')}</a>.
         </p>
       )}
