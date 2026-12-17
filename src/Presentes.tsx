@@ -10,6 +10,12 @@ export default function Presentes() {
  const [busy,setBusy]=useState<string|null>(null)
  const [notice,setNotice]=useState('')
  const [chosen,setChosen]=useState<string[]>([])
+ const [revisao,setRevisao]=useState<{id:string;nome:string}[]>([])
+ const [marcados,setMarcados]=useState<string[]>([])
+ const [validado,setValidado]=useState(false)
+ const [revisando,setRevisando]=useState(false)
+ const [erroRevisao,setErroRevisao]=useState('')
+ async function validarEscolhas(){setRevisando(true);setErroRevisao('');try{const r=await fetch('/api/presentes',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({token:tokenSelecionado,tipo:'validar_checklist',ids:revisao.map(x=>x.id)})});const d=await r.json();if(!r.ok)throw Error(d.error);setValidado(true)}catch(e){setErroRevisao(e instanceof Error?e.message:'Falha ao validar')}finally{setRevisando(false)}}
  const [customGift,setCustomGift]=useState('')
  const [voucherChoice,setVoucherChoice]=useState('')
  const [pixCopied,setPixCopied]=useState(false)
@@ -20,6 +26,7 @@ export default function Presentes() {
  const valores=['Voucher carinho de R$ 50','Voucher presente de R$ 100','Voucher especial de R$ 150','Voucher torcida de R$ 200','Voucher livre: combinar com a família']
  const [ingressos,setIngressos]=useState(()=>listarIngressos().filter(x=>x.status==='confirmada'&&x.token))
  const [tokenSelecionado,setTokenSelecionado]=useState(()=>ingressoSelecionado()?.token||'')
+ useEffect(()=>{let ativo=true;setRevisao([]);setMarcados([]);setValidado(false);if(!tokenSelecionado)return;setRevisando(true);setErroRevisao('');fetch('/api/presentes',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({token:tokenSelecionado,tipo:'checklist'})}).then(async r=>{const d=await r.json();if(!r.ok)throw Error(d.error);if(ativo){setRevisao(d.escolhas);setValidado(d.validado);setMarcados(d.validado?d.escolhas.map((x:{id:string})=>x.id):[])}}).catch(()=>{if(ativo)setErroRevisao('Não foi possível carregar suas escolhas. Atualize a página.')}).finally(()=>{if(ativo)setRevisando(false)});return()=>{ativo=false}},[tokenSelecionado,chosen])
  async function refresh(){try{const r=await fetch('/api/presentes',{cache:'no-store'});if(!r.ok)throw Error();const d=await r.json();setItems(d.items||[])}catch{setNotice('Não foi possível carregar os presentes.')}}
  useEffect(()=>{void refresh();const timer=window.setInterval(()=>void refresh(),10000);const atualizar=()=>{setIngressos(listarIngressos().filter(x=>x.status==='confirmada'&&x.token));setTokenSelecionado(ingressoSelecionado()?.token||'');setChosen([])};window.addEventListener('benicio-ingressos-atualizados',atualizar);return()=>{window.clearInterval(timer);window.removeEventListener('benicio-ingressos-atualizados',atualizar)}},[])
  async function prometer(tipo:'sugestao'|'experiencia'|'valor',titulo:string){
@@ -58,7 +65,7 @@ export default function Presentes() {
    <p className="sub">Cada convidada pode escolher vários presentes, experiências e vouchers. A reserva é registrada na hora, evitando presentes repetidos. Fraldas têm cotas separadas por tamanho.</p>
    {ingressos.length>1 && <div className="presente-convidada"><label htmlFor="presente-convidada">Qual convidada vai escolher o presente?</label><select id="presente-convidada" value={tokenSelecionado} onChange={e=>{selecionarIngresso(e.target.value);setTokenSelecionado(e.target.value);setChosen([]);setNotice('')}}>{ingressos.map((x,i)=><option key={(x.token||'')+i} value={x.token||''}>{x.nome}</option>)}</select><p className="nota">Cada escolha fica registrada no ingresso individual da convidada selecionada.</p></div>}
    {notice&&<p role="status" className="nota">{notice}</p>}
-   {chosen.length>0&&<div className="nota"><strong>Presentes escolhidos nesta sessão:</strong><ul>{chosen.map((nome,i)=><li key={i}>{nome}</li>)}</ul></div>}
+
    {fraldas.length>0&&<h3>Fraldas | Pampers Premium Care</h3>}
    {fraldas.length===0?null:<div className="presentes-grid">{fraldas.map(p=><Card key={p.id} className="presente-card"><CardContent><span className="presente-tipo">Pampers Premium Care</span><h4>Tamanho {p.tamanho}</h4><p>{p.descricao||'Pacote de fraldas Pampers Premium Care'}</p><small>{p.disponiveis>0? p.disponiveis+' disponível(is)':'Esgotado'}</small><AlertDialog><AlertDialogTrigger asChild><Button disabled={p.disponiveis===0||busy!==null}>{p.disponiveis>0?'Escolher tamanho':'Esgotado'}</Button></AlertDialogTrigger><AlertDialogContent><AlertDialogTitle>Reservar Pampers Premium Care tamanho {p.tamanho}?</AlertDialogTitle><AlertDialogDescription>Você pode escolher outros presentes após esta reserva. Depois de confirmar, essa escolha ficará registrada para a família.</AlertDialogDescription><div className="spfc-dialog-actions"><AlertDialogCancel asChild><Button variant="outline">Voltar</Button></AlertDialogCancel><AlertDialogAction asChild><Button onClick={()=>void reservar(p.id)}>Confirmar reserva</Button></AlertDialogAction></div></AlertDialogContent></AlertDialog></CardContent></Card>)}</div>}
    <h3>Presentes sugeridos pela família</h3><p className="nota">Cada item pode ser reservado uma única vez. Após a reserva, ficará indisponível para as demais convidadas.</p>
@@ -91,6 +98,7 @@ export default function Presentes() {
      <Button type="button" disabled={busy!==null||!voucherChoice} onClick={()=>void prometer('valor',voucherChoice)}>{busy==='valor'?'Registrando...':'Registrar voucher financeiro'}</Button>{notice&&<p role="status" aria-live="polite" style={{padding:12,border:'1px solid currentColor',borderRadius:8}}>{notice}</p>}</div>
     </div>
    </div>
+   {tokenSelecionado&&<div className="presentes-extra-card" style={{marginTop:24,border:'1px solid #c8102e'}}><h3>Tudo pronto para o nosso camisa 10? ❤️</h3><p>Confira os mimos escolhidos para o Benício e marque cada item que você realmente pretende oferecer. Presentear é opcional.</p>{revisando&&<p>Carregando revisão...</p>}{erroRevisao&&<p role="alert">{erroRevisao}</p>}{revisao.length===0&&!revisando&&<p>Nenhum presente escolhido ainda.</p>}{revisao.map(x=><label key={x.id} style={{display:'flex',alignItems:'center',gap:10}}><input type="checkbox" checked={marcados.includes(x.id)} disabled={validado||revisando} onChange={e=>setMarcados(old=>e.target.checked?[...old,x.id]:old.filter(id=>id!==x.id))}/>{x.nome}</label>)}{revisao.length>0&&<><p>{marcados.length} de {revisao.length} escolhas revisadas</p><Button type="button" disabled={validado||revisando||busy!==null||marcados.length!==revisao.length} onClick={()=>void validarEscolhas()}>{validado?'Escolhas confirmadas ✓':'Confirmar minhas escolhas'}</Button><p className="nota">A revisão não confirma pagamento Pix. Para corrigir uma escolha registrada, fale com a mamãe pelo <a href="https://wa.me/5545999051784">WhatsApp</a>.</p></>}</div>}
   </div>
  </section>
 }
