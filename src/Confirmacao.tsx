@@ -28,6 +28,8 @@ export default function Confirmacao() {
     const f = new FormData(e.currentTarget)
     if (f.get('site')) return // campo isca para robôs
     const nome = String(f.get('nome') ?? '').trim()
+    const whatsapp = String(f.get('whatsapp') ?? '').replace(/\D/g,'')
+    const consentimento = f.get('consentimento') === 'on'
     const pessoas = 1
     const recado = String(f.get('recado') ?? '').trim() || null
     setEstado('enviando')
@@ -35,7 +37,7 @@ export default function Confirmacao() {
       const r = await fetch('/api/rsvp', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ nome, pessoas, vai, recado, site: '' }),
+        body: JSON.stringify({ nome, pessoas, vai, recado, whatsapp, consentimento, site: '' }),
       })
       const result = await r.json()
       if (!r.ok) throw new Error(result.error || String(r.status))
@@ -95,6 +97,9 @@ export default function Confirmacao() {
       <label htmlFor="nome">Nome da convidada</label>
       <input id="nome" name="nome" required minLength={2} maxLength={80} autoComplete="name" placeholder="Nome e sobrenome" />
 
+      <label htmlFor="whatsapp">WhatsApp com DDD</label>
+      <input id="whatsapp" name="whatsapp" type="tel" inputMode="tel" autoComplete="tel" required maxLength={22} placeholder="(45) 99999-9999" />
+      <label><input type="checkbox" name="consentimento" /> Autorizo a família a enviar a confirmação e os lembretes do Chá do Benício pelo WhatsApp. Posso pedir a interrupção das mensagens a qualquer momento.</label>
       <fieldset>
         <legend>Você vem?</legend>
         <div className="opcoes">
