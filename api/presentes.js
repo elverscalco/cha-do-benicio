@@ -17,6 +17,17 @@ export default async function handler(req,res) {
   if(!/^[a-f0-9]{64}$/.test(token)) return respond(res,400,{error:'Convite inválido'});
   const tokenHash=createHash('sha256').update(token).digest('hex');
   const tipo=String(req.body?.tipo||'lista');
+  if(tipo==='checklist'||tipo==='validar_checklist'){
+   const rows=await sql`SELECT k.* FROM presentes_checklist k JOIN vouchers v ON v.convidada_id=k.convidada_id JOIN confirmacoes f ON f.convidada_id=k.convidada_id WHERE v.token_hash=${tokenHash} AND v.revogado_em IS NULL AND f.status='confirmada' LIMIT 1`;
+   const row=rows[0];if(!row)return respond(res,403,{error:'Ingresso inválido'});
+   const escolhas=row.escolhas;
+   const assinatura=JSON.stringify(escolhas.map(x=>x.id));
+   if(tipo==='validar_checklist'){
+    if(!escolhas.length||JSON.stringify(req.body.ids)!==assinatura)return respond(res,409,{error:'As escolhas mudaram. Revise novamente.'});
+    await sql`UPDATE convidadas SET presentes_revisao=${assinatura} WHERE id=${row.convidada_id}`;
+   }
+   return respond(res,200,{escolhas,validado:tipo==='validar_checklist'||row.presentes_revisao===assinatura});
+  }
   if(tipo==='sugestao'||tipo==='experiencia'||tipo==='valor'){
    const titulo=String(req.body?.titulo||'').trim().replace(/\s+/g,' ');
    if(titulo.length<2||titulo.length>120) return respond(res,400,{error:'Descreva seu presente em até 120 caracteres'});
