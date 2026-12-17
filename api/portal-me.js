@@ -13,7 +13,7 @@ export default async function handler(req,res) {
     (SELECT COUNT(*)::int FROM confirmacoes WHERE status='confirmada') AS confirmadas,
     (SELECT COUNT(*)::int FROM confirmacoes WHERE status='recusada') AS recusadas,
     (SELECT COUNT(*)::int FROM checkins) AS checkins`,
-   sql`SELECT c.id,c.nome,COALESCE(f.status,'pendente') AS status,f.confirmada_em,
+   sql`SELECT c.id,c.nome,c.contato,c.whatsapp_consentimento_em,COALESCE(f.status,'pendente') AS status,f.confirmada_em,
     g.presentes AS presente, NULL::text AS tipo_presente
     FROM convidadas c
     LEFT JOIN LATERAL (SELECT status,confirmada_em FROM confirmacoes WHERE convidada_id=c.id ORDER BY confirmada_em DESC LIMIT 1) f ON true
