@@ -77,6 +77,7 @@ export default function Confirmacao() {
         <p className="gooool">{confirmada ? "GOOOL!" : "Obrigada!"}</p>
         <p className="ok-t">{confirmada ? "Presença confirmada" : "Resposta registrada"}{quem ? `, ${quem}` : ""}!</p>
         <p>A família do Benício já recebeu sua resposta. Que alegria ter você nessa história!</p>
+        {confirmada && <div className="nota" style={{border:'1px solid #c8102e',borderRadius:12,padding:14,margin:'12px 0'}}><strong>Um recadinho da mamãe do Benício ❤️</strong><p>Estamos preparando cada detalhe desse dia com muito amor! As confirmações, os lembretes e todas as novidades do nosso chá serão enviados pelo WhatsApp da mamãe, Ana Maria. Salve meu número para não perder nenhum recadinho. Mal podemos esperar para celebrar esse momento com você!</p><a href="https://wa.me/5545999051784" target="_blank" rel="noopener noreferrer">WhatsApp da mamãe: (45) 99905-1784</a></div>}
         {confirmada && <a className="cta convite-proximo" href="#presentes">Agora, escolha um presente para o Benício</a>}
         {voucher && <Voucher nome={quem} token={voucher} />}
         {ingressos.filter(x=>x.token&&x.status==='confirmada').length>1 && <div className="ingressos-familia">
@@ -100,6 +101,7 @@ export default function Confirmacao() {
       <label htmlFor="whatsapp">WhatsApp com DDD</label>
       <input id="whatsapp" name="whatsapp" type="tel" inputMode="tel" autoComplete="tel" required maxLength={22} placeholder="(45) 99999-9999" />
       <label><input type="checkbox" name="consentimento" /> Autorizo a família a enviar a confirmação e os lembretes do Chá do Benício pelo WhatsApp. Posso pedir a interrupção das mensagens a qualquer momento.</label>
+      <div className="nota" style={{border:'1px solid #c8102e',borderRadius:12,padding:14,margin:'12px 0'}}><strong>Um recadinho da mamãe do Benício ❤️</strong><p>Estamos preparando cada detalhe desse dia com muito amor! As confirmações, os lembretes e todas as novidades do nosso chá serão enviados pelo WhatsApp da mamãe, Ana Maria. Salve meu número para não perder nenhum recadinho. Mal podemos esperar para celebrar esse momento com você!</p><a href="https://wa.me/5545999051784" target="_blank" rel="noopener noreferrer">WhatsApp da mamãe: (45) 99905-1784</a></div>
       <fieldset>
         <legend>Você vem?</legend>
         <div className="opcoes">
