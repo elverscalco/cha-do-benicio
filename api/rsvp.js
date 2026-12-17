@@ -4,10 +4,13 @@ import { allowRequest } from './_rate.js';
 export default async function handler(req, res) {
   if (req.method !== 'POST') return respond(res, 405, { error: 'Método não permitido' });
   if (Date.now() >= Date.parse('2027-01-29T00:00:00-03:00')) return respond(res, 410, {error:'Prazo de confirmação encerrado.'});
-  const { nome, vai, recado, pessoas, site } = req.body || {};
+  const { nome, vai, recado, pessoas, site, whatsapp, consentimento } = req.body || {};
   if (site) return respond(res, 200, { ok: true });
   const n = typeof nome === 'string' ? nome.trim().replace(/\s+/g, ' ') : '';
   const texto = typeof recado === 'string' ? recado.trim() : '';
+  const digits = typeof whatsapp === 'string' ? whatsapp.replace(/\D/g,'') : '';
+  const celular = digits.length === 13 && digits.startsWith('55') ? digits.slice(2) : digits;
+  if (!/^[1-9][0-9]9[0-9]{8}$/.test(celular)) return respond(res,400,{error:'Informe um WhatsApp válido com DDD e 9 dígitos.'});
   if (n.length < 2 || n.length > 80 || typeof vai !== 'boolean' || texto.length > 300 || pessoas !== 1)
     return respond(res, 400, { error: 'Dados inválidos' });
   try {
@@ -17,7 +20,7 @@ export default async function handler(req, res) {
     const token = vai ? randomBytes(32).toString('hex') : null;
     const hash = token ? createHash('sha256').update(token).digest('hex') : null;
     const statements = [
-      sql`INSERT INTO convidadas(id, nome) VALUES (${convidadaId}, ${n})`,
+      sql`INSERT INTO convidadas(id, nome, contato, whatsapp_consentimento_em) VALUES (${convidadaId}, ${n}, ${'55'+celular}, ${consentimento === true ? new Date().toISOString() : null})`,
       sql`INSERT INTO confirmacoes(convidada_id, status, acompanhantes, recado) VALUES (${convidadaId}, ${vai ? 'confirmada' : 'recusada'}, ${vai ? pessoas - 1 : 0}, ${texto || null})`
     ];
     if (vai) statements.push(sql`INSERT INTO vouchers(convidada_id, token_hash) VALUES (${convidadaId}, ${hash})`);
