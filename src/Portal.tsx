@@ -4,7 +4,7 @@ import { Tabs, TabsList, TabsTrigger, TabsContent } from './components/ui/tabs'
 import { Button } from './components/ui/button'
 import { Card, CardContent } from './components/ui/card'
 type Stats = { total:number; confirmadas:number; recusadas:number; checkins:number }
-type Convidada={contato?:string|null;whatsapp_consentimento_em?:string|null;id:string;nome:string;status:string;presente:string|null;tipo_presente:string|null;confirmada_em:string|null}
+type Convidada={revisao?:string;contato?:string|null;whatsapp_consentimento_em?:string|null;id:string;nome:string;status:string;presente:string|null;tipo_presente:string|null;confirmada_em:string|null}
 type Prevista={id:number;nome:string}
 type Profile = {admin:{nome:string;papel:string};stats:Stats;convidadas:Convidada[];previstas:Prevista[]}
 type Presente={id:string;nome:string;categoria:'item'|'fralda';tamanho:string|null;descricao:string|null;quantidade:number;reservados:number;disponiveis:number;ativo:boolean}
@@ -175,7 +175,7 @@ export default function Portal(){
  const pendentesRegistradas=registradas.filter(x=>x.status==='pendente')
  const convidadasExibidas=[
   ...registradas.map(x=>({...x,id:'r-'+x.id,origem:'resposta' as const})),
-  ...pendentesPrevistas.map(x=>({...x,id:'p-'+x.id,status:'pendente',contato:null,whatsapp_consentimento_em:null,presente:null,tipo_presente:null,confirmada_em:null,origem:'prevista' as const}))
+  ...pendentesPrevistas.map(x=>({...x,id:'p-'+x.id,status:'pendente',revisao:'sem_presente',contato:null,whatsapp_consentimento_em:null,presente:null,tipo_presente:null,confirmada_em:null,origem:'prevista' as const}))
  ].filter(x=>(grupoConvidadas==='todas'||(grupoConvidadas==='confirmadas'&&x.status==='confirmada')||(grupoConvidadas==='recusadas'&&x.status==='recusada')||(grupoConvidadas==='pendentes'&&x.status==='pendente'))&&normalizar(x.nome).includes(normalizar(filtroConvidadas)))
  return <main className="portal-adm band">
   <div className="miolo">
@@ -258,7 +258,7 @@ export default function Portal(){
      </div>
      <div className="portal-convidadas-tabela" role="region" aria-label="Relação de convidadas" tabIndex={0}>
       <table><thead><tr><th scope="col">Convidada</th><th scope="col">Situação</th><th scope="col">WhatsApp</th><th scope="col">Presente ou voucher</th></tr></thead>
-       <tbody>{convidadasExibidas.map(x=><tr key={x.id}><td>{x.nome}{x.origem==='prevista'&&<small>Lista inicial</small>}</td><td><span className={'status-convidada status-'+x.status}>{x.status==='confirmada'?'Confirmada':x.status==='recusada'?'Não comparecerá':'Sem resposta'}</span></td><td>{x.contato? <><span>{x.contato}</span>{x.whatsapp_consentimento_em&&x.status==='confirmada'?<><br/><a target="_blank" rel="noopener noreferrer" href={'https://wa.me/'+x.contato.replace(/\D/g,'')+'?text='+encodeURIComponent('Olá, '+x.nome+'! Sua presença no Chá do Benício está confirmada. Esperamos você em 06/03/2027 às 15h!')}>Enviar confirmação</a><br/><a target="_blank" rel="noopener noreferrer" href={'https://wa.me/'+x.contato.replace(/\D/g,'')+'?text='+encodeURIComponent('Olá, '+x.nome+'! Lembrete do Chá do Benício: 06/03/2027 às 15h. Esperamos você!')}>Enviar lembrete</a></>:<small> Sem autorização ou presença confirmada</small>}</>:'Não informado'}</td><td>{x.presente||'Nenhum registrado'}</td></tr>)}</tbody>
+       <tbody>{convidadasExibidas.map(x=><tr key={x.id}><td>{x.nome}{x.origem==='prevista'&&<small>Lista inicial</small>}</td><td><span className={'status-convidada status-'+x.status}>{x.status==='confirmada'?'Confirmada':x.status==='recusada'?'Não comparecerá':'Sem resposta'}</span></td><td>{x.contato? <><span>{x.contato}</span>{x.whatsapp_consentimento_em&&x.status==='confirmada'?<><br/><a target="_blank" rel="noopener noreferrer" href={'https://wa.me/'+x.contato.replace(/\D/g,'')+'?text='+encodeURIComponent('Olá, '+x.nome+'! Sua presença no Chá do Benício está confirmada. Esperamos você em 06/03/2027 às 15h!')}>Enviar confirmação</a><br/><a target="_blank" rel="noopener noreferrer" href={'https://wa.me/'+x.contato.replace(/\D/g,'')+'?text='+encodeURIComponent('Olá, '+x.nome+'! Lembrete do Chá do Benício: 06/03/2027 às 15h. Esperamos você!')}>Enviar lembrete</a></>:<small> Sem autorização ou presença confirmada</small>}</>:'Não informado'}</td><td>{x.presente||'Nenhum registrado'}<small>{x.revisao==='validado'?' ✓ Presentes validados':x.revisao==='pendente'?' Pendente de revisão':' Sem presente'}</small></td></tr>)}</tbody>
       </table>
       {convidadasExibidas.length===0&&<p>Nenhuma convidada corresponde à busca.</p>}
      </div>
