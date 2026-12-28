@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useState, type FormEvent } from 'react'
 import { createAuthClient } from '@neon/auth'
+import FotoPresente from './FotoPresente'
+import { fotoPresente } from './presentesFotos'
 import { Tabs, TabsList, TabsTrigger, TabsContent } from './components/ui/tabs'
 import { Button } from './components/ui/button'
 import { Card, CardContent } from './components/ui/card'
@@ -55,6 +57,8 @@ export default function Portal(){
  const [giftName,setGiftName]=useState(''),[giftType,setGiftType]=useState<'item'|'fralda'>('item'),[giftSize,setGiftSize]=useState('M'),[giftDescription,setGiftDescription]=useState(''),[giftQty,setGiftQty]=useState(1)
  const [editingGift,setEditingGift]=useState<string|null>(null)
  const giftsActivos=presentes.filter(p=>p.ativo)
+ const semFoto=giftsActivos.filter(p=>!fotoPresente(p.nome,p.categoria,p.tamanho))
+ const fotoFormulario=fotoPresente(giftName,giftType,giftType==='fralda'?giftSize:null)
  const totalUnidades=giftsActivos.reduce((sum,p)=>sum+p.quantidade,0)
  const totalReservadas=giftsActivos.reduce((sum,p)=>sum+p.reservados,0)
  const totalEscolhas=totalReservadas+promessas.length
@@ -97,7 +101,7 @@ export default function Portal(){
    const payload={id:editingGift,nome:giftType==='fralda'? 'Pampers Premium Care '+giftSize:giftName,categoria:giftType,tamanho:giftType==='fralda'?giftSize:null,descricao:giftDescription,quantidade:giftType==='item'?1:giftQty,ativo:true}
    const r=await fetch('/api/portal-presentes',{method:editingGift?'PATCH':'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+token},body:JSON.stringify(payload)})
    const data=await r.json();if(!r.ok)throw new Error(data.error||'Não foi possível salvar')
-   setEditingGift(null);setGiftName('');setGiftDescription('');setGiftQty(1);await loadGifts();setNotice('Lista de presentes atualizada.')
+   setEditingGift(null);setGiftName('');setGiftDescription('');setGiftQty(1);await loadGifts();setNotice(fotoPresente(payload.nome,payload.categoria,payload.tamanho)?'Lista de presentes atualizada. Foto de referência vinculada.':'Presente salvo. A foto está pendente e entrou no acompanhamento de imagens.')
   }catch(e){setNotice(e instanceof Error?e.message:'Erro ao salvar')}finally{setBusy(false)}
  }
  function editGift(g:Presente){setEditingGift(g.id);setGiftName(g.nome);setGiftType(g.categoria);setGiftSize(g.tamanho||'M');setGiftDescription(g.descricao||'');setGiftQty(g.quantidade)}
@@ -295,6 +299,7 @@ export default function Portal(){
      <TabsContent value="presentes"><section className="portal-gifts">
      <h2>Presentes do Benício</h2>
      <p>Cadastrem os presentes desejados. A disponibilidade será atualizada automaticamente após cada escolha. Para fraldas, definam quantas unidades desejam por tamanho.</p>
+     {semFoto.length>0&&<aside className="portal-foto-alerta" role="status"><strong>📷 {semFoto.length} {semFoto.length===1?'presente sem foto':'presentes sem foto'}</strong><p>{[...new Set(semFoto.map(g=>g.nome))].join(', ')}</p><small>Esses itens já estão disponíveis no convite; a imagem será pesquisada no acompanhamento automático.</small></aside>}
      <section className="presentes-bi" aria-labelledby="presentes-bi-titulo">
       <div className="presentes-bi-head"><div><p className="pre">PAINEL DE PRESENTES</p><h3 id="presentes-bi-titulo">Como está a nossa lista?</h3><p>Reservas da lista, presentes livres e vouchers registrados. Escolha registrada não significa compra ou pagamento concluído.</p></div><Button variant="outline" type="button" disabled={busy} onClick={()=>void loadGifts()}>Atualizar indicadores</Button></div>
       <div className="presentes-bi-kpis">
@@ -317,6 +322,7 @@ export default function Portal(){
       <label htmlFor="g-cat">Categoria</label>
       <select id="g-cat" value={giftType} onChange={e=>setGiftType(e.target.value as 'item'|'fralda')}><option value="item">Presente individual</option><option value="fralda">Fralda Pampers Premium Care</option></select>
       {giftType==='fralda'?<><label htmlFor="g-size">Tamanho</label><select id="g-size" value={giftSize} onChange={e=>setGiftSize(e.target.value)}>{['RN','P','M','G','XG','XXG'].map(t=><option key={t}>{t}</option>)}</select></>:<><label htmlFor="g-name">Nome do presente</label><input id="g-name" required minLength={2} maxLength={120} value={giftName} onChange={e=>setGiftName(e.target.value)} placeholder="Ex.: Banheira para bebê"/></>}
+      {(giftType==='fralda'||giftName.trim().length>=2)&&<p className={fotoFormulario?'nota':'portal-foto-pendente'}>{fotoFormulario?'✓ Foto de referência disponível':'📷 Foto pendente: o item será identificado para busca automática após salvar.'}</p>}
       <label htmlFor="g-desc">Descrição ou preferência (opcional)</label>
       <input id="g-desc" maxLength={300} value={giftDescription} onChange={e=>setGiftDescription(e.target.value)} placeholder="Modelo, cor, tamanho ou detalhe"/>
       {giftType==='fralda'?<><label htmlFor="g-qty">Quantidade de pacotes desejados</label><input id="g-qty" type="number" required min={0} max={10000} value={giftQty} onChange={e=>setGiftQty(Number(e.target.value))}/></>:<p className="nota">Presente individual: uma unidade, reservada por uma única convidada.</p>}
@@ -325,8 +331,9 @@ export default function Portal(){
      </form>
      <h3>Lista cadastrada</h3>
      {presentes.length===0?<p>Nenhum presente cadastrado ainda.</p>:<div className="admin-gifts">{presentes.map(g=><article className="presente-card" key={g.id}>
-      <h4>{g.nome}</h4><p>{g.categoria==='fralda'?'Fraldas | Tamanho '+g.tamanho:'Presente'}{g.descricao?' | '+g.descricao:''}</p>
+      <FotoPresente nome={g.nome} categoria={g.categoria} tamanho={g.tamanho}/><h4>{g.nome}</h4><p>{g.categoria==='fralda'?'Fraldas | Tamanho '+g.tamanho:'Presente'}{g.descricao?' | '+g.descricao:''}</p>
       <p><strong>{g.reservados}</strong> reservado(s) de <strong>{g.quantidade}</strong> | {g.disponiveis} disponível(is)</p>
+      {!fotoPresente(g.nome,g.categoria,g.tamanho)&&g.ativo&&<small className="portal-foto-pendente">Foto pendente</small>}
       {!g.ativo&&<small>Oculto do convite</small>}
       <div className="portal-tabs"><Button variant="outline" type="button" onClick={()=>editGift(g)}>Editar</Button><Button variant="ghost" disabled={busy||!g.ativo} type="button" onClick={()=>void hideGift(g.id)}>Ocultar</Button></div>
       {reservas.filter(r=>r.presente_id===g.id).map((r,i)=><small key={i}>Reservado por: {r.convidada}</small>)}

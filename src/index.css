@@ -400,3 +400,27 @@ button.spfc-ui-button--sm{min-height:36px;padding:7px 12px;font-size:14px}
 .status-recusada{background:#632a32;color:#ffe1e2}
 .status-pendente{background:#49444a;color:#fff}
 @media(max-width:580px){.portal-convidadas-numeros{gap:6px}.portal-convidadas-numeros>div{padding:10px}.portal-convidadas-numeros strong{font-size:27px}.portal-convidadas-numeros span{font-size:11px}}
+
+
+/* Fotografias de referência dos presentes */
+.presente-foto{display:flex;align-items:center;justify-content:center;aspect-ratio:4/3;min-height:0;width:100%;overflow:hidden;background:#fff;border:1px solid #ffffff30;border-radius:10px;box-sizing:border-box;text-decoration:none}
+.presente-foto img{display:block;width:100%;height:100%;object-fit:contain;object-position:center;max-width:100%;max-height:100%}
+a.presente-foto:focus-visible{outline:3px solid #ffc1c7;outline-offset:3px}
+.presente-foto-pendente{flex-direction:column;gap:4px;background:#29292f;color:#d6d5de;border:1px dashed #ffffff45}
+.presente-foto-pendente>span{font-size:2.2rem}
+.presente-foto-pendente small{font-size:.8rem;color:#d6d5de}
+.presentes-escolha .presente-foto-nota{margin:14px 0;color:#dedee3}
+.presente-card.spfc-ui-card .spfc-ui-card-content{gap:12px}
+.admin-gifts .presente-foto{max-height:176px}
+.presentes-opcoes-abertas{grid-template-columns:repeat(2,minmax(0,1fr))}
+.sugestoes-fotos{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:6px 0 12px}
+.presentes-extra-card .sugestao-foto-opcao{display:flex;flex-direction:column;align-items:stretch;gap:7px;min-height:0;padding:6px;margin:0;background:#26262d;color:white;font:600 .83rem/1.2 Barlow,system-ui,sans-serif;border:1px solid #ffffff35;border-radius:9px;text-align:left;cursor:pointer}
+.sugestao-foto-opcao .presente-foto{aspect-ratio:1;border-radius:6px}
+.sugestao-foto-opcao>span{padding:3px 2px 5px}
+.presentes-extra-card .sugestao-foto-opcao:hover,.presentes-extra-card .sugestao-foto-opcao[aria-pressed="true"]{background:#431820;border-color:#ff7480;box-shadow:inset 0 0 0 1px #ff7480}
+.presentes-extra-card .sugestao-foto-opcao:focus-visible{outline:2px solid #ffc1c7;outline-offset:2px}
+.portal-foto-alerta{margin:16px 0;padding:16px 18px;background:#3e2b13;border:1px solid #e6af59;border-radius:10px;color:#ffe2a7}
+.portal-foto-alerta p{margin:6px 0;color:#ffe2a7}
+.portal-foto-alerta small,.portal-foto-pendente{color:#ffe2a7}
+@media(max-width:900px){.presentes-opcoes-abertas{grid-template-columns:1fr}}
+@media(max-width:400px){.sugestoes-fotos{grid-template-columns:repeat(2,minmax(0,1fr))}}
