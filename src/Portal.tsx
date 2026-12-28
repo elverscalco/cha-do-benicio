@@ -25,6 +25,20 @@ async function getPortalToken(): Promise<string | null> {
  }catch{return null}
 }
 
+// O SDK pode lançar erros HTTP mesmo quando o servidor respondeu corretamente.
+function loginErrorMessage(error: unknown): string {
+ const e = error && typeof error === 'object' ? error as {status?:number;statusCode?:number;code?:string;error?:{code?:string;status?:number}} : {};
+ const status = e.status ?? e.statusCode ?? e.error?.status;
+ const code = String(e.error?.code ?? e.code ?? '').toLowerCase();
+ if (['email_not_verified','email_not_confirmed'].includes(code)) return 'Seu e-mail precisa ser verificado. Use a opção Verificar meu e-mail.';
+ if (status === 429 || code.includes('rate_limit')) return 'Muitas tentativas de acesso. Aguarde alguns minutos e tente novamente.';
+ if (status === 401 || ['invalid_email_or_password','invalid_credentials','invalid_password','user_not_found','invalid_email','email_address_invalid','credential_account_not_found'].includes(code)) return 'E-mail ou senha incorretos. Confira os dados ou use a opção Criar ou recuperar senha pelo e-mail.';
+ if (status === 403) return 'O acesso não foi autorizado. Verifique seu e-mail ou fale com a família.';
+ if (typeof status === 'number' && status >= 500) return 'O serviço de autenticação está temporariamente indisponível. Tente novamente em alguns instantes.';
+ if (typeof status === 'number' && status >= 400) return 'Não foi possível entrar. Confira os dados informados e tente novamente.';
+ return 'Falha de conexão na autenticação. Verifique sua internet e tente novamente.';
+}
+
 export default function Portal(){
  const [email,setEmail]=useState(''),[password,setPassword]=useState('')
  const [recover,setRecover]=useState(false),[newPassword,setNewPassword]=useState('')
@@ -48,11 +62,11 @@ export default function Portal(){
  const percentualReservado=totalUnidades?Math.round(totalReservadas/totalUnidades*100):0
  const ultimasEscolhas=[...reservas].filter(r=>giftsActivos.some(p=>p.id===r.presente_id)).sort((a,b)=>new Date(b.reservado_em).getTime()-new Date(a.reservado_em).getTime()).slice(0,6)
 
- const refresh=useCallback(async()=>{
+ const refresh=useCallback(async(requireSession=false)=>{
   if(!authClient)return
   try{
    const token = await getPortalToken()
-   if(!token){setProfile(null);return}
+   if(!token){setProfile(null);if(requireSession)setNotice('O login não conseguiu iniciar a sessão. Recarregue a página e tente novamente. Se persistir, confira a permissão de cookies do navegador.');return}
    const response=await fetch('/api/portal-me',{headers:{Authorization:'Bearer '+token},cache:'no-store'})
    if(!response.ok){setProfile(null);setNotice(response.status===403?'Sua conta está autenticada, mas precisa de autorização ou verificação do e-mail.':`Não foi possível abrir o painel (código ${response.status}).`);return}
    setProfile(await response.json());setNotice('')
@@ -98,10 +112,10 @@ export default function Portal(){
   event.preventDefault();if(!authClient)return;setBusy(true);setNotice('')
   try{
    const {error}=await authClient.signIn.email({email:email.trim(),password})
-   if(error){setNotice(error.message||'Não foi possível entrar.');return}
+   if(error){setNotice(loginErrorMessage(error));return}
    setPassword('')
-   await refresh()
-  }catch{setNotice('Falha de conexão na autenticação.')}finally{setBusy(false)}
+   await refresh(true)
+  }catch(error){setNotice(loginErrorMessage(error))}finally{setBusy(false)}
  }
  async function recoverAccess(event:FormEvent<HTMLFormElement>){
   event.preventDefault();if(!authClient)return;setBusy(true);setNotice('')
