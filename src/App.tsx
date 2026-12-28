@@ -1,3 +1,4 @@
+import { useEffect } from 'react'
 import foto from './assets/benicio.webp'
 import Confirmacao from './Confirmacao'
 import Confete from './Confete'
@@ -12,7 +13,11 @@ const titulo = 'BENÍCIO'.split('')
 const letreiro = ['Chá do Benício', 'Sábado · 06/03/2027', 'Apito inicial às 15h', 'O craque está chegando', 'Confirme sua presença']
 
 export default function App() {
-  if (window.location.pathname.replace(/\/$/, '') === '/gestao' || window.location.hash === '#gestao' || window.location.hash === '#credenciamento' || new URLSearchParams(window.location.search).has('reset') || new URLSearchParams(window.location.search).has('token')) return <Portal />
+  const isGestao = window.location.pathname.replace(/\/$/, '') === '/gestao' || window.location.hash === '#gestao' || window.location.hash === '#credenciamento' || new URLSearchParams(window.location.search).has('reset') || new URLSearchParams(window.location.search).has('token')
+  useEffect(() => {
+    document.title = isGestao ? 'Chá do Benício | Gestão' : 'Chá do Benício | Convite'
+  }, [isGestao])
+  if (isGestao) return <Portal />
   return (
     <>
       <header className="capa">
